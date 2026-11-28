@@ -346,10 +346,13 @@ cd connect
 
 | Classe | O que cobre |
 |---|---|
+| `AlunoControllerTest` | Cadastro, consulta por matrícula, listagem por categoria e categoria inválida |
+| `InstrutorControllerTest` | Cadastro, consulta por CNH, listagem por sexo e nota, e sexo inválido |
+| `UsuarioControllerTest` | Consulta por ID, CPF e e-mail, e exclusão de usuário |
+| `FrontendControllerTest` | Encaminhamento das rotas da SPA para `index.html` |
 | `AlunoServiceTest` | Cadastro de aluno, geração de matrícula e falhas de mapeamento e persistência |
 | `InstrutorServiceTest` | Cadastro de instrutor e tratamento de falhas |
-| `CadastroUsuarioControllerTest` | Recebimento dos dados no controller |
-| `ConnectApplicationTests` | Carregamento do contexto Spring |
+| `ConnectApplicationTests` | Carregamento do contexto Spring com PostgreSQL via Testcontainers (requer Docker) |
 
 ## CI/CD
 
