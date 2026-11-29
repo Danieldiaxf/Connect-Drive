@@ -53,8 +53,9 @@ um bug interno. Dados inválidos são identificados pelas exceções de leitura 
   Mantém as assinaturas `Optional` para evitar refatoração dos controllers/mappers.
 - `InstrutorService`: remove o catch genérico que descartava a causa da falha.
 - `application.properties`: ativa logs JSON no console (`logstash`).
-- Testes existentes: configura um `MockMvc` real no teste dos controllers e ajusta
-  a expectativa do service de instrutor para preservar a exceção original.
+- Testes existentes: mantém a separação por controller adotada pela equipe e inclui
+  os cenários de erro nos testes de aluno e instrutor. Ajusta a expectativa do
+  service de instrutor para preservar a exceção original.
 
 Na revisão de legibilidade, os DTOs passaram a ter uma anotação por linha e o
 tratador foi dividido em métodos para identificar erros, montar mensagens de
@@ -77,27 +78,26 @@ em vez do CPF real. Os logs preexistentes dos services não foram reformulados.
 ## Verificação
 
 Execute `./mvnw test` (Linux/macOS) ou `.\mvnw.cmd test` (Windows), com um JDK
-compatível configurado em `JAVA_HOME`.
+compatível configurado em `JAVA_HOME` e o Docker em execução. O Testcontainers
+inicia bancos PostgreSQL temporários e isolados para os testes de integração.
 
-- `CadastroUsuarioControllerTest`: sucesso de cadastro, enum inválido e falha interna.
+- `AlunoControllerTest` e `InstrutorControllerTest`: sucesso de cadastro, enum
+  inválido, registro ausente e falha interna, além das consultas cobertas pela equipe.
 - `GlobalExceptionHandlerTest`: classificação de exceções, resposta segura,
   headers HTTP e contexto estruturado do log.
 - `TratamentoExcecoesIntegrationTest`: controllers, services, JPA e Flyway reais,
-  usando um banco H2 em memória exclusivo dos testes. Verifica validação, consultas
+  usando PostgreSQL 18 via Testcontainers, conforme o padrão da equipe. Aplica as
+  migrations V1 e V2 e usa uma CNH distinta dos dados iniciais. Verifica validação, consultas
   ausentes, parâmetros inválidos, conflitos reais de CPF/e-mail/CNH, rollback de
   cadastro de instrutor e preservação de respostas de sucesso.
 - `UsuarioServiceTest`: lançamento de `UserNotFound`, exclusão e encaminhamento ao mapper.
 - Testes de aluno/instrutor: preservação das exceções originais e comportamento de cadastro.
 
-Antes desta implementação, a suíte executava 12 testes com 5 erros no teste de
-controller devido ao `MockMvc` configurado como mock sem comportamento.
-
-Resultado confirmado após a revisão em 29/11/2026: **55 testes, 0 falhas, 0 erros,
-0 ignorados**, com Maven 3.9.16 e JDK 23.0.2, compilando com `release 17` conforme
-o POM. O log desta execução está em `target/revisao-testes.log` (não versionado).
-Não foi feita uma execução adicional em uma JVM 17, teste com PostgreSQL, build
-do Angular nem deploy. A primeira tentativa foi interrompida por bloqueio do
-agente do Mockito no ambiente isolado; a repetição autorizada terminou com sucesso.
+Resultado confirmado após integrar a `development` em 29/11/2026: **69 testes,
+0 falhas, 0 erros, 0 ignorados**, executando `clean test` com Maven 3.9.16 e
+JDK 23.0.2, compilando com `release 17` conforme o POM. O log desta execução está
+em `target/merge-testes.log` (não versionado). Não foi feita uma execução adicional
+em uma JVM 17, build do Angular nem deploy.
 
 ## Limites do mapeamento
 
@@ -109,8 +109,8 @@ agente do Mockito no ambiente isolado; a repetição autorizada terminou com suc
 - Em uma negociação 406, a entrega do corpo JSON depende de o cliente aceitar JSON.
 - Conflitos recebem uma mensagem segura comum: não interpretamos SQL específico
   do fornecedor para adivinhar qual campo causou a violação.
-- Testes reais de persistência usam H2. Indisponibilidade/timeouts são simulados;
-  PostgreSQL não foi exercitado por essa suíte.
+- Testes reais de persistência usam PostgreSQL em containers temporários.
+  Indisponibilidade/timeouts são simulados nos testes do tratador.
 - Não adiciona regras de negócio ainda não definidas pela equipe, como idade mínima,
   verificação de dígitos de CPF/CNH, preço mínimo ou faixa de notas.
 
@@ -138,7 +138,7 @@ categorias mapeadas; demais erros de persistência e falhas inesperadas responde
 500, com uma mensagem segura para o cliente.
 
 Os testes verificam tanto a classificação de exceções simuladas quanto o fluxo
-HTTP com services, JPA e H2 reais. Eles também verificam que uma falha no cadastro
+HTTP com services, JPA e PostgreSQL reais. Eles também verificam que uma falha no cadastro
 do instrutor não deixa apenas a parte de usuário gravada no banco.
 
 Uma forma curta de apresentar a entrega:

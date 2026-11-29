@@ -8,23 +8,38 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@Testcontainers
 @SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:exception-tests;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.jpa.show-sql=false"
 })
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class TratamentoExcecoesIntegrationTest {
+    @Container
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18")
+            .withDatabaseName("connectdrive")
+            .withUsername("connectdrive")
+            .withPassword("connectdrive");
+
+    @DynamicPropertySource
+    static void datasourceProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+    }
+
     @Autowired
     private MockMvc mvc;
 
@@ -147,7 +162,7 @@ class TratamentoExcecoesIntegrationTest {
         return """
                 {"nome":"Instrutor Teste","cpf":"%s","dataNasc":"1990-01-15","sexo":"FEMININO",
                  "email":"%s","senha":"SenhaTeste123!","telefone":"61999990000",
-                 "cidade":"Brasilia","uf":"DF","numCnh":"12345678901","categoriaCnh":"B",
+                 "cidade":"Brasilia","uf":"DF","numCnh":"55555555555","categoriaCnh":"B",
                  "carro":"Fiat Argo","placaCarro":"ABC1D23","precoHora":100.00,"anosExperiencia":5}
                 """.formatted(cpf, email);
     }

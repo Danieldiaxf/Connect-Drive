@@ -1,0 +1,87 @@
+package br.com.connectdrive.Controller;
+
+import br.com.connectdrive.Services.UsuarioService;
+import br.com.connectdrive.dto.resp.UsuarioResponseDTO;
+import br.com.connectdrive.enums.Sexo;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(UsuarioController.class)
+class UsuarioControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private UsuarioService usuarioService;
+
+    @Test
+    void deveBuscarUsuarioPorIdERetornar202() throws Exception {
+        when(usuarioService.findById(1L))
+                .thenReturn(Optional.of(criarResponse()));
+
+        mockMvc.perform(get("/usuario/1"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.nome").value("Usuario de Teste"))
+                .andExpect(jsonPath("$.cidade").value("Brasilia"));
+
+        verify(usuarioService).findById(1L);
+    }
+
+    @Test
+    void deveBuscarUsuarioPorCpfERetornar202() throws Exception {
+        when(usuarioService.findByCpf("52998224725"))
+                .thenReturn(Optional.of(criarResponse()));
+
+        mockMvc.perform(get("/usuario/CPF/52998224725"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.nome").value("Usuario de Teste"));
+
+        verify(usuarioService).findByCpf("52998224725");
+    }
+
+    @Test
+    void deveBuscarUsuarioPorEmailERetornar202() throws Exception {
+        when(usuarioService.findByEmail("usuario@example.com"))
+                .thenReturn(Optional.of(criarResponse()));
+
+        mockMvc.perform(get("/usuario/Email/usuario@example.com"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.nome").value("Usuario de Teste"));
+
+        verify(usuarioService).findByEmail("usuario@example.com");
+    }
+
+    @Test
+    void deveExcluirUsuarioERetornar204() throws Exception {
+        mockMvc.perform(delete("/usuario/1"))
+                .andExpect(status().isNoContent());
+
+        verify(usuarioService).deleteById(1L);
+    }
+
+    private UsuarioResponseDTO criarResponse() {
+        return new UsuarioResponseDTO(
+                "Usuario de Teste",
+                LocalDate.of(1990, 5, 20),
+                Sexo.MASCULINO,
+                "61999990000",
+                "Brasilia",
+                "DF",
+                null
+        );
+    }
+}
