@@ -64,7 +64,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ErroResponseDTO erro = identificarErro(ex, status);
         registrar(ex, status, erro.codigo(), request);
 
-        // Mantém headers como Allow, usado nas respostas 405.
         return super.handleExceptionInternal(ex, erro, headers, status, request);
     }
 
@@ -128,7 +127,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             }
         }
 
-        // Registra /usuario/CPF/{cpf}, sem incluir o CPF informado.
         var evento = status.is5xxServerError() ? log.atError().setCause(ex) : log.atWarn();
         evento.addKeyValue("codigo", codigo)
                 .addKeyValue("status", status.value())
