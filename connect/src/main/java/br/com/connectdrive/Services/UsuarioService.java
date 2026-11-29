@@ -1,6 +1,8 @@
 package br.com.connectdrive.Services;
 
 import br.com.connectdrive.dto.resp.UsuarioResponseDTO;
+import br.com.connectdrive.entities.Usuario;
+import br.com.connectdrive.exceptions.UserNotFound;
 import br.com.connectdrive.mapper.UsuarioMapper;
 import br.com.connectdrive.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,14 +25,18 @@ public class UsuarioService {
 
         log.info( "Requisicao findById solicitada as {} para o id {}", LocalTime.now( ), id );
 
-        return mapper.toOptionalDTO( usuarioRepository.findById( id ) );
+        Usuario usuario = usuarioRepository.findById( id )
+                .orElseThrow(() -> new UserNotFound("Usuário não encontrado para o ID informado."));
+        return mapper.toOptionalDTO( Optional.of(usuario) );
     }
 
     public Optional<UsuarioResponseDTO> findByCpf( String cpf ) {
 
         log.info( "Requisicao findByCpf solicitada as {} para o usuario {}", LocalTime.now( ), cpf );
 
-        return mapper.toOptionalDTO( usuarioRepository.findByCpf( cpf ) );
+        Usuario usuario = usuarioRepository.findByCpf( cpf )
+                .orElseThrow(() -> new UserNotFound("Usuário não encontrado para o CPF informado."));
+        return mapper.toOptionalDTO( Optional.of(usuario) );
 
     }
 
@@ -38,7 +44,9 @@ public class UsuarioService {
 
         log.info( "Requisicao findByEmail solicitada as {} para o usuario {}", LocalTime.now( ), email );
 
-        return mapper.toOptionalDTO( usuarioRepository.findByEmail( email ) );
+        Usuario usuario = usuarioRepository.findByEmail( email )
+                .orElseThrow(() -> new UserNotFound("Usuário não encontrado para o e-mail informado."));
+        return mapper.toOptionalDTO( Optional.of(usuario) );
     }
 
     @Transactional
@@ -49,7 +57,7 @@ public class UsuarioService {
         boolean existe = usuarioRepository.existsById( id );
 
         if ( !existe ) {
-            throw new IllegalArgumentException( "Usuário com o ID fornecido não encontrado!" );
+            throw new UserNotFound( "Usuário não encontrado para o ID informado." );
         }
 
         usuarioRepository.deleteById( id );

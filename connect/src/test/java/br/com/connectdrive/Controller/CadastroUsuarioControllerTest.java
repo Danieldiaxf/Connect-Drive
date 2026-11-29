@@ -7,12 +7,15 @@ import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.enums.CategoriaCNH;
 import br.com.connectdrive.enums.CategoriaPretendido;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.exceptions.GlobalExceptionHandler;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import java.math.BigDecimal;
@@ -35,8 +38,15 @@ class CadastroUsuarioControllerTest {
     @Mock
     private InstrutorService instrutorService;
 
-    @Mock
     private MockMvc mockMvc;
+
+    @BeforeEach
+    void configurarMockMvc() {
+        mockMvc = MockMvcBuilders.standaloneSetup(
+                        new AlunoController(alunoService), new InstrutorController(instrutorService))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+    }
 
     @Test
     void deveEncaminharDadosDoAlunoERetornar204() throws Exception {
@@ -91,8 +101,9 @@ class CadastroUsuarioControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensagem")
-                        .value("Requisição inválida."));
+                .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isString());
 
         verifyNoInteractions(alunoService, instrutorService);
     }

@@ -1,0 +1,154 @@
+package br.com.connectdrive.exceptions;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:exception-tests;DB_CLOSE_DELAY=-1",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=validate",
+        "spring.jpa.show-sql=false"
+})
+@AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+class TratamentoExcecoesIntegrationTest {
+    @Autowired
+    private MockMvc mvc;
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/usuario/999999", "/usuario/CPF/00000000000", "/usuario/Email/ausente@example.com",
+            "/aluno/matricula/ausente", "/instrutor/cnh/00000000000"})
+    void consultasIndividuaisAusentesRetornam404(String rota) throws Exception {
+        mvc.perform(get(rota))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("USUARIO_NAO_ENCONTRADO"))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isString());
+    }
+
+    @Test
+    void excluirUsuarioAusenteRetorna404() throws Exception {
+        mvc.perform(delete("/usuario/999999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("USUARIO_NAO_ENCONTRADO"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/usuario/abc", "/instrutor/sexo/INVALIDO", "/instrutor/nota/abc", "/aluno/categoria/INVALIDA"})
+    void parametrosIncompativeisRetornam400(String rota) throws Exception {
+        mvc.perform(get(rota))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("PARAMETRO_INVALIDO"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/aluno", "/instrutor"})
+    void camposObrigatoriosAusentesRetornam400(String rota) throws Exception {
+        mvc.perform(post(rota).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("VALIDACAO_DADOS"))
+                .andExpect(jsonPath("$.mensagem", containsString("nome: é obrigatório")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "{", "{\"sexo\":\"INVALIDO\"}", "{\"dataNasc\":\"ontem\"}"})
+    void corpoInvalidoRetorna400(String corpo) throws Exception {
+        mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON).content(corpo))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
+    }
+
+    @Test
+    void camposInvalidosNaoExpoemValoresRejeitados() throws Exception {
+        mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
+                        .content(aluno("12345678901", "email-secreto-invalido").replace("Aluno Teste", " ")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("VALIDACAO_DADOS"))
+                .andExpect(jsonPath("$.mensagem", containsString("email:")))
+                .andExpect(jsonPath("$.mensagem", containsString("nome:")))
+                .andExpect(content().string(not(containsString("email-secreto-invalido"))));
+    }
+
+    @Test
+    void tipoDeConteudoIncorretoRetorna415() throws Exception {
+        mvc.perform(post("/aluno").contentType(MediaType.TEXT_PLAIN).content("texto"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.codigo").value("MIDIA_NAO_SUPORTADA"));
+    }
+
+    @Test
+    void recursoInexistenteRetorna404Padronizado() throws Exception {
+        mvc.perform(get("/api-inexistente"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("ROTA_NAO_ENCONTRADA"));
+    }
+
+    @Test
+    void listasVaziasContinuamSendoSucesso() throws Exception {
+        mvc.perform(get("/aluno/categoria/E"))
+                .andExpect(status().isAccepted()).andExpect(content().json("[]"));
+        mvc.perform(get("/instrutor/nota/9999"))
+                .andExpect(status().isOk()).andExpect(content().json("[]"));
+    }
+
+    @Test
+    void cpfEEmailDuplicadosRetornam409SemExporSql() throws Exception {
+        mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
+                        .content(aluno("11111111111", "primeiro@example.com")))
+                .andExpect(status().isNoContent());
+        mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
+                        .content(aluno("11111111111", "segundo@example.com")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"))
+                .andExpect(content().string(not(containsString("INSERT"))));
+        mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
+                        .content(aluno("22222222222", "primeiro@example.com")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"));
+        mvc.perform(get("/usuario/CPF/11111111111"))
+                .andExpect(status().isAccepted()).andExpect(jsonPath("$.nome").value("Aluno Teste"));
+    }
+
+    @Test
+    void cnhDuplicadaRetorna409SemDeixarUsuarioParcial() throws Exception {
+        mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
+                        .content(instrutor("33333333333", "instrutor1@example.com")))
+                .andExpect(status().isOk());
+        mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
+                        .content(instrutor("44444444444", "instrutor2@example.com")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"));
+        mvc.perform(get("/usuario/CPF/44444444444"))
+                .andExpect(status().isNotFound());
+    }
+
+    private String aluno(String cpf, String email) {
+        return """
+                {"nome":"Aluno Teste","cpf":"%s","dataNasc":"2000-01-15","sexo":"MASCULINO",
+                 "email":"%s","senha":"SenhaTeste123!","telefone":"61999990000",
+                 "cidade":"Brasilia","uf":"DF","categoriaPretendida":"B"}
+                """.formatted(cpf, email);
+    }
+
+    private String instrutor(String cpf, String email) {
+        return """
+                {"nome":"Instrutor Teste","cpf":"%s","dataNasc":"1990-01-15","sexo":"FEMININO",
+                 "email":"%s","senha":"SenhaTeste123!","telefone":"61999990000",
+                 "cidade":"Brasilia","uf":"DF","numCnh":"12345678901","categoriaCnh":"B",
+                 "carro":"Fiat Argo","placaCarro":"ABC1D23","precoHora":100.00,"anosExperiencia":5}
+                """.formatted(cpf, email);
+    }
+}
