@@ -127,7 +127,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             }
         }
 
-        var evento = status.is5xxServerError() ? log.atError() : log.atWarn();
+        var evento = status.is5xxServerError() ? log.atError().setCause(ex) : log.atWarn();
         evento.addKeyValue("codigo", codigo)
                 .addKeyValue("status", status.value())
                 .addKeyValue("metodo", metodo)
