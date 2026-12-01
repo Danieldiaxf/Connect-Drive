@@ -27,13 +27,13 @@ public class AlunoController {
     }
 
     @GetMapping("/matricula/{matricula}")
-    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseStatus(HttpStatus.OK)
     public Optional<AlunoResponseDTO> findByMatricula(@PathVariable String matricula ) {
         return alunoService.findByMatricula( matricula );
     }
 
     @GetMapping("/categoria/{categoria}")
-    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseStatus(HttpStatus.OK)
     public List<AlunoResponseDTO> findByCategoriaPretendida( @PathVariable CategoriaPretendido categoria ) {
         return alunoService.findByCategoriaPretendida( categoria );
     }

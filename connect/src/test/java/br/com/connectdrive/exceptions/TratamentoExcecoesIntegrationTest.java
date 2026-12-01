@@ -114,7 +114,7 @@ class TratamentoExcecoesIntegrationTest {
     @Test
     void listasVaziasContinuamSendoSucesso() throws Exception {
         mvc.perform(get("/aluno/categoria/E"))
-                .andExpect(status().isAccepted()).andExpect(content().json("[]"));
+                .andExpect(status().isOk()).andExpect(content().json("[]"));
         mvc.perform(get("/instrutor/nota/9999"))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
     }
@@ -134,7 +134,7 @@ class TratamentoExcecoesIntegrationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"));
         mvc.perform(get("/usuario/CPF/11111111111"))
-                .andExpect(status().isAccepted()).andExpect(jsonPath("$.nome").value("Aluno Teste"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nome").value("Aluno Teste"));
     }
 
     @Test

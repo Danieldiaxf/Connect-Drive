@@ -59,12 +59,12 @@ class AlunoControllerTest {
     }
 
     @Test
-    void deveBuscarAlunoPorMatriculaERetornar202() throws Exception {
+    void deveBuscarAlunoPorMatriculaERetornar200() throws Exception {
         when(alunoService.findByMatricula("ABC12345678"))
                 .thenReturn(Optional.of(criarResponse()));
 
         mockMvc.perform(get("/aluno/matricula/ABC12345678"))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Aluno de Teste"))
                 .andExpect(jsonPath("$.matricula").value("ABC12345678"))
                 .andExpect(jsonPath("$.categoriaPretendido").value("B"));
@@ -85,12 +85,12 @@ class AlunoControllerTest {
     }
 
     @Test
-    void deveListarAlunosPorCategoriaERetornar202() throws Exception {
+    void deveListarAlunosPorCategoriaERetornar200() throws Exception {
         when(alunoService.findByCategoriaPretendida(CategoriaPretendido.B))
                 .thenReturn(List.of(criarResponse()));
 
         mockMvc.perform(get("/aluno/categoria/B"))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].matricula").value("ABC12345678"))
                 .andExpect(jsonPath("$[0].categoriaPretendido").value("B"));
     }
