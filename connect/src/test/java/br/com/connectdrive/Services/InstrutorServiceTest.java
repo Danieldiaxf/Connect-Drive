@@ -15,7 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -49,18 +49,15 @@ class InstrutorServiceTest {
     void deveLancarExcecaoSemSalvarQuandoMapeamentoFalhar() {
         InstrutorRequestDTO dto = criarRequestValido();
 
-        when(mapper.toEntity(dto))
-                .thenThrow(new IllegalStateException("Falha no mapeamento"));
+        IllegalStateException erro = new IllegalStateException("Falha no mapeamento");
+        when(mapper.toEntity(dto)).thenThrow(erro);
 
-        IllegalArgumentException excecao = assertThrows(
-                IllegalArgumentException.class,
+        IllegalStateException excecao = assertThrows(
+                IllegalStateException.class,
                 () -> service.salvarInstrutor(dto)
         );
 
-        assertEquals(
-                "Erro ao tentar criar Usuario Instrutor",
-                excecao.getMessage()
-        );
+        assertSame(erro, excecao);
 
         verify(repository, never()).save(any(Instrutor.class));
     }
@@ -71,18 +68,15 @@ class InstrutorServiceTest {
         Instrutor instrutor = new Instrutor();
 
         when(mapper.toEntity(dto)).thenReturn(instrutor);
-        when(repository.save(instrutor))
-                .thenThrow(new IllegalStateException("Falha na persistência"));
+        IllegalStateException erro = new IllegalStateException("Falha na persistência");
+        when(repository.save(instrutor)).thenThrow(erro);
 
-        IllegalArgumentException excecao = assertThrows(
-                IllegalArgumentException.class,
+        IllegalStateException excecao = assertThrows(
+                IllegalStateException.class,
                 () -> service.salvarInstrutor(dto)
         );
 
-        assertEquals(
-                "Erro ao tentar criar Usuario Instrutor",
-                excecao.getMessage()
-        );
+        assertSame(erro, excecao);
 
         verify(repository).save(instrutor);
     }

@@ -4,6 +4,7 @@ import br.com.connectdrive.Services.InstrutorService;
 import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.dto.resp.InstrutorResponseDTO;
 import br.com.connectdrive.enums.Sexo;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,7 +19,7 @@ public class InstrutorController {
     private final InstrutorService service;
 
     @PostMapping
-    public void salvarInstrutor( @RequestBody InstrutorRequestDTO instrutor ){
+    public void salvarInstrutor( @Valid @RequestBody InstrutorRequestDTO instrutor ){
         service.salvarInstrutor( instrutor );
     }
 

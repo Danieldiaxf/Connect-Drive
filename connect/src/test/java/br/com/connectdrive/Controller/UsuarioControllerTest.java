@@ -29,12 +29,12 @@ class UsuarioControllerTest {
     private UsuarioService usuarioService;
 
     @Test
-    void deveBuscarUsuarioPorIdERetornar202() throws Exception {
+    void deveBuscarUsuarioPorIdERetornar200() throws Exception {
         when(usuarioService.findById(1L))
                 .thenReturn(Optional.of(criarResponse()));
 
         mockMvc.perform(get("/usuario/1"))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Usuario de Teste"))
                 .andExpect(jsonPath("$.cidade").value("Brasilia"));
 
@@ -42,24 +42,24 @@ class UsuarioControllerTest {
     }
 
     @Test
-    void deveBuscarUsuarioPorCpfERetornar202() throws Exception {
+    void deveBuscarUsuarioPorCpfERetornar200() throws Exception {
         when(usuarioService.findByCpf("52998224725"))
                 .thenReturn(Optional.of(criarResponse()));
 
         mockMvc.perform(get("/usuario/CPF/52998224725"))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Usuario de Teste"));
 
         verify(usuarioService).findByCpf("52998224725");
     }
 
     @Test
-    void deveBuscarUsuarioPorEmailERetornar202() throws Exception {
+    void deveBuscarUsuarioPorEmailERetornar200() throws Exception {
         when(usuarioService.findByEmail("usuario@example.com"))
                 .thenReturn(Optional.of(criarResponse()));
 
         mockMvc.perform(get("/usuario/Email/usuario@example.com"))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Usuario de Teste"));
 
         verify(usuarioService).findByEmail("usuario@example.com");
