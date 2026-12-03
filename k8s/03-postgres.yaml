@@ -1,0 +1,99 @@
+# Service headless: o DNS "postgres" aponta para o Pod pronto do banco.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: connect-drive
+spec:
+  clusterIP: None
+  selector:
+    app: connect-drive-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+# Uma unica instancia de PostgreSQL. Aumentar replicas aqui nao configura
+# replicacao de banco de dados; a escala do exercicio sera feita na aplicacao.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: connect-drive
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: connect-drive-postgres
+  template:
+    metadata:
+      labels:
+        app: connect-drive-postgres
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgres
+          image: postgres:18
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: connect-drive-config
+                  key: POSTGRES_DB
+          envFrom:
+            - secretRef:
+                name: connect-drive-db
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          startupProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          volumeMounts:
+            - name: dados
+              # Caminho da imagem oficial PostgreSQL 18.
+              mountPath: /var/lib/postgresql
+  volumeClaimTemplates:
+    - metadata:
+        name: dados
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        # Usa a StorageClass padrao do Docker Desktop.
+        resources:
+          requests:
+            storage: 2Gi
