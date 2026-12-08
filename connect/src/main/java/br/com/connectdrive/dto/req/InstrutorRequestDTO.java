@@ -2,11 +2,7 @@ package br.com.connectdrive.dto.req;
 
 import br.com.connectdrive.enums.CategoriaCNH;
 import br.com.connectdrive.enums.Sexo;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.br.CPF;
 
 import java.math.BigDecimal;
@@ -17,19 +13,20 @@ public record InstrutorRequestDTO(
         @Size(max = 120, message = "deve ter no máximo 120 caracteres")
         String nome,
 
+        @Pattern(regexp = "\\d{11}", message = "O CPF deve conter apenas 11 dígitos numéricos")
         @NotBlank(message = "Por favor, informe o seu CPF")
-        @Size(max = 11, message = "deve ter no máximo 11 caracteres")
         @CPF(message = "deve ser um CPF válido")
         String cpf,
 
         @NotNull(message = "Por favor, informe a sua data de nascimento")
+        @Past(message = "A data de nascimento deve ser inferior!")
         LocalDate dataNasc,
 
         @NotNull(message = "Por favor, informe o seu sexo")
         Sexo sexo,
 
         @NotBlank(message = "Por favor, informe o seu e-mail")
-        @Email(message = "deve ser um e-mail válido")
+        @Email(regexp = "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$", message = "Deve ser um e-mail válido")
         @Size(max = 160, message = "deve ter no máximo 160 caracteres")
         String email,
 
@@ -77,4 +74,13 @@ public record InstrutorRequestDTO(
         @NotNull(message = "Por favor, informe os anos de experiência")
         Integer anosExperiencia
 ) {
+
+    @AssertTrue(message = "O instrutor deve ter pelo menos 21 anos")
+    public boolean isIdadeMinimaValida( ){
+        if( dataNasc == null ){
+            return true;
+        }
+        return !dataNasc.isAfter( LocalDate.now( ).minusYears( 21 ) );
+    }
+
 }
