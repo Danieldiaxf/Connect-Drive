@@ -4,6 +4,7 @@ import br.com.connectdrive.dto.req.AlunoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
 import br.com.connectdrive.entities.Aluno;
 import br.com.connectdrive.enums.CategoriaPretendido;
+import br.com.connectdrive.exceptions.UserNotFound;
 import br.com.connectdrive.mapper.AlunoMapper;
 import br.com.connectdrive.repository.AlunoRepository;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +48,9 @@ public class AlunoService {
 
     public Optional<AlunoResponseDTO> findByMatricula( String matricula ) {
 
-        return mapper.toOptionalDTO( alunoRepository.findByMatricula( matricula ) );
+        Aluno aluno = alunoRepository.findByMatricula( matricula )
+                .orElseThrow(() -> new UserNotFound("Aluno não encontrado para a matrícula informada."));
+        return mapper.toOptionalDTO( Optional.of(aluno) );
 
     }
 

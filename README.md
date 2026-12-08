@@ -243,15 +243,15 @@ Criado pela migration `V1__schema_inicial.sql`. O Hibernate roda com `ddl-auto=v
 | Método | Rota | Descrição | Resposta de sucesso |
 |---|---|---|---|
 | `POST` | `/aluno` | Cadastra um aluno | `204` |
-| `GET` | `/aluno/matricula/{matricula}` | Busca aluno pela matrícula | `202` |
-| `GET` | `/aluno/categoria/{categoria}` | Lista alunos por categoria pretendida | `202` |
+| `GET` | `/aluno/matricula/{matricula}` | Busca aluno pela matrícula | `200` |
+| `GET` | `/aluno/categoria/{categoria}` | Lista alunos por categoria pretendida | `200` |
 | `POST` | `/instrutor` | Cadastra um instrutor | `200` |
 | `GET` | `/instrutor/cnh/{cnh}` | Busca instrutor pelo número da CNH | `200` |
 | `GET` | `/instrutor/sexo/{sexo}` | Lista instrutores por sexo | `200` |
 | `GET` | `/instrutor/nota/{nota}` | Lista instrutores por nota média | `200` |
-| `GET` | `/usuario/{id}` | Busca usuário por ID | `202` |
-| `GET` | `/usuario/CPF/{cpf}` | Busca usuário por CPF | `202` |
-| `GET` | `/usuario/Email/{email}` | Busca usuário por e-mail | `202` |
+| `GET` | `/usuario/{id}` | Busca usuário por ID | `200` |
+| `GET` | `/usuario/CPF/{cpf}` | Busca usuário por CPF | `200` |
+| `GET` | `/usuario/Email/{email}` | Busca usuário por e-mail | `200` |
 | `DELETE` | `/usuario/{id}` | Exclui um usuário | `204` |
 
 Exemplo de cadastro de aluno:
@@ -400,19 +400,19 @@ Connect-Drive/
 
 - Não há autenticação nem autorização: todas as rotas são públicas.
 - A senha é gravada em texto puro.
-- Não há validação de entrada (formato de CPF, e-mail, UF, placa, preço, idade). Campo ausente ou CPF e e-mail duplicados só aparecem como erro ao gravar no banco.
-- O tratamento global de exceções foi removido, então os erros seguem o comportamento padrão do Spring.
+- A validação de entrada cobre obrigatoriedade, tamanho, formato de e-mail e precisão do preço, mas não valida dígitos de CPF/CNH, UF, placa ou idade.
+- O tratamento global de exceções está centralizado em `GlobalExceptionHandler`, mas não captura falhas que não chegam ao Spring MVC (inicialização, tarefas em background).
 - O cadastro de instrutor não recebe documentos, e o status `PENDENTE` ainda não tem fluxo de verificação.
-- Os códigos HTTP não são uniformes (`204` no cadastro de aluno, `200` no de instrutor, `202` em consultas).
+- Os códigos de sucesso ainda não são uniformes (`204` no cadastro de aluno, `200` no de instrutor e nas consultas).
 - O formulário do frontend oferece a opção de sexo "Outro", que o backend ainda não aceita.
 
 ## Próximos passos
 
-1. Validação de entrada (Bean Validation) e resposta `409` para CPF e e-mail duplicados.
+1. Validação de regras de negócio (dígitos de CPF/CNH, idade mínima, UF e placa).
 2. Autenticação com hash de senha e login (UC08).
 3. Fluxo de verificação do instrutor e upload de documentos.
 4. Busca de instrutores por todos os filtros previstos (UC02).
 5. Solicitação de contato e sua aprovação (UC03 e UC06).
 6. Avaliações (UC04), alimentando a nota média do instrutor.
 7. Chat entre aluno e instrutor (UC09).
-8. Testes de integração com banco real.
+8. Testes end-to-end do frontend integrado ao backend.

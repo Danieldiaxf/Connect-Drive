@@ -4,6 +4,7 @@ import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.dto.resp.InstrutorResponseDTO;
 import br.com.connectdrive.entities.Instrutor;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.exceptions.UserNotFound;
 import br.com.connectdrive.mapper.InstrutorMapper;
 import br.com.connectdrive.repository.InstrutorRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,22 +27,17 @@ public class InstrutorService {
 
         log.info( "Requisicao de criar Instrutopr solicitada as {}", LocalTime.now( ) );
 
-        try {
-
-            Instrutor instrutor = mapper.toEntity( instrutorDTO );
-            repository.save( instrutor );
-
-        } catch ( Exception e ) {
-
-        throw new IllegalArgumentException( "Erro ao tentar criar Usuario Instrutor" );
-    }
+        Instrutor instrutor = mapper.toEntity( instrutorDTO );
+        repository.save( instrutor );
 
     }
 
 
     public Optional<InstrutorResponseDTO> findByNumCnh( String cnh ) {
 
-        return mapper.toOptionalDTO( repository.findByNumCnh( cnh ) );
+        Instrutor instrutor = repository.findByNumCnh( cnh )
+                .orElseThrow(() -> new UserNotFound("Instrutor não encontrado para a CNH informada."));
+        return mapper.toOptionalDTO( Optional.of(instrutor) );
 
     }
 

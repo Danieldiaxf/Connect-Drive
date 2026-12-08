@@ -17,6 +17,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -107,6 +109,53 @@ class InstrutorControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(instrutorService);
+    }
+
+    @Test
+    void deveRejeitarCategoriaInvalidaNoCadastroDeInstrutor() throws Exception {
+        mockMvc.perform(post("/instrutor")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"categoriaCnh": "INVALIDA"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isString());
+
+        verifyNoInteractions(instrutorService);
+    }
+
+    @Test
+    void deveRetornarErroInternoSemExporDetalhesDaExcecao() throws Exception {
+        doThrow(new IllegalStateException("detalhe técnico secreto"))
+                .when(instrutorService).salvarInstrutor(any(InstrutorRequestDTO.class));
+
+        mockMvc.perform(post("/instrutor")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nome": "Instrutor de Teste",
+                                  "cpf": "52998224725",
+                                  "dataNasc": "1990-05-20",
+                                  "sexo": "MASCULINO",
+                                  "email": "instrutor@example.com",
+                                  "senha": "SenhaTeste123!",
+                                  "telefone": "61999990000",
+                                  "cidade": "Brasilia",
+                                  "uf": "DF",
+                                  "numCnh": "12345678901",
+                                  "categoriaCnh": "B",
+                                  "carro": "Fiat Argo",
+                                  "placaCarro": "ABC1D23",
+                                  "precoHora": 100.00,
+                                  "anosExperiencia": 5
+                                }
+                                """))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.codigo").value("ERRO_INTERNO"))
+                .andExpect(jsonPath("$.mensagem").value("Erro interno do servidor."))
+                .andExpect(jsonPath("$.timestamp").isString());
     }
 
     private InstrutorRequestDTO criarRequestValido() {

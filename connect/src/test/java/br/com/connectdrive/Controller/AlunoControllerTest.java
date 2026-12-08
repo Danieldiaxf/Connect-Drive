@@ -5,6 +5,7 @@ import br.com.connectdrive.dto.req.AlunoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
 import br.com.connectdrive.enums.CategoriaPretendido;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.exceptions.UserNotFound;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -21,7 +22,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -59,12 +59,12 @@ class AlunoControllerTest {
     }
 
     @Test
-    void deveBuscarAlunoPorMatriculaERetornar202() throws Exception {
+    void deveBuscarAlunoPorMatriculaERetornar200() throws Exception {
         when(alunoService.findByMatricula("ABC12345678"))
                 .thenReturn(Optional.of(criarResponse()));
 
         mockMvc.perform(get("/aluno/matricula/ABC12345678"))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Aluno de Teste"))
                 .andExpect(jsonPath("$.matricula").value("ABC12345678"))
                 .andExpect(jsonPath("$.categoriaPretendido").value("B"));
@@ -73,22 +73,24 @@ class AlunoControllerTest {
     }
 
     @Test
-    void deveRetornar202ComJsonNullQuandoMatriculaNaoForEncontrada() throws Exception {
+    void deveRetornar404QuandoMatriculaNaoForEncontrada() throws Exception {
         when(alunoService.findByMatricula("NAOEXISTE"))
-                .thenReturn(Optional.empty());
+                .thenThrow(new UserNotFound("Aluno não encontrado para a matrícula informada."));
 
         mockMvc.perform(get("/aluno/matricula/NAOEXISTE"))
-                .andExpect(status().isAccepted())
-                .andExpect(content().string("null"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("USUARIO_NAO_ENCONTRADO"))
+                .andExpect(jsonPath("$.mensagem").value("Aluno não encontrado para a matrícula informada."))
+                .andExpect(jsonPath("$.timestamp").isString());
     }
 
     @Test
-    void deveListarAlunosPorCategoriaERetornar202() throws Exception {
+    void deveListarAlunosPorCategoriaERetornar200() throws Exception {
         when(alunoService.findByCategoriaPretendida(CategoriaPretendido.B))
                 .thenReturn(List.of(criarResponse()));
 
         mockMvc.perform(get("/aluno/categoria/B"))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].matricula").value("ABC12345678"))
                 .andExpect(jsonPath("$[0].categoriaPretendido").value("B"));
     }
@@ -97,6 +99,21 @@ class AlunoControllerTest {
     void deveRetornar400QuandoCategoriaForInvalida() throws Exception {
         mockMvc.perform(get("/aluno/categoria/INVALIDA"))
                 .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(alunoService);
+    }
+
+    @Test
+    void deveRejeitarCategoriaInvalidaNoCadastroDeAluno() throws Exception {
+        mockMvc.perform(post("/aluno")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"categoriaPretendida": "INVALIDA"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isString());
 
         verifyNoInteractions(alunoService);
     }
