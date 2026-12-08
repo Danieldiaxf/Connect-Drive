@@ -4,6 +4,7 @@ import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.dto.resp.InstrutorResponseDTO;
 import br.com.connectdrive.entities.Instrutor;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.exceptions.RecursoDuplicadoException;
 import br.com.connectdrive.exceptions.UserNotFound;
 import br.com.connectdrive.mapper.InstrutorMapper;
 import br.com.connectdrive.repository.InstrutorRepository;
@@ -23,11 +24,17 @@ public class InstrutorService {
     private final InstrutorRepository repository;
     private final InstrutorMapper mapper;
 
-    public void salvarInstrutor( InstrutorRequestDTO instrutorDTO ) {
+    public void salvarInstrutor( InstrutorRequestDTO dto ) {
+
+        if( repository.existsByNumCnhOrCpfOrEmail( dto.numCnh( ), dto.cpf( ), dto.email( ).toLowerCase( ) ) ){
+            throw new RecursoDuplicadoException(
+                    "Nao foi possivel realizar o seu cadastro! Verifique os dados informados ou tente recuperar seu acesso!"
+            );
+        }
 
         log.info( "Requisicao de criar Instrutopr solicitada as {}", LocalTime.now( ) );
 
-        Instrutor instrutor = mapper.toEntity( instrutorDTO );
+        Instrutor instrutor = mapper.toEntity( dto );
         repository.save( instrutor );
 
     }
