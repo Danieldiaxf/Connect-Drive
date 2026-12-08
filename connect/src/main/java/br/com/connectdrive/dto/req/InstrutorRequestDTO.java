@@ -74,13 +74,4 @@ public record InstrutorRequestDTO(
         @NotNull(message = "Por favor, informe os anos de experiência")
         Integer anosExperiencia
 ) {
-
-    @AssertTrue(message = "O instrutor deve ter pelo menos 21 anos")
-    public boolean isIdadeMinimaValida( ){
-        if( dataNasc == null ){
-            return true;
-        }
-        return !dataNasc.isAfter( LocalDate.now( ).minusYears( 21 ) );
-    }
-
 }
