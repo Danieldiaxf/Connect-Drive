@@ -122,31 +122,31 @@ class TratamentoExcecoesIntegrationTest {
     @Test
     void cpfEEmailDuplicadosRetornam409SemExporSql() throws Exception {
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
-                        .content(aluno("52998224725", "primeiro@example.com")))
+                        .content(aluno("45074952883", "primeiro@example.com")))
                 .andExpect(status().isNoContent());
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
-                        .content(aluno("52998224725", "segundo@example.com")))
+                        .content(aluno("45074952883", "segundo@example.com")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"))
                 .andExpect(content().string(not(containsString("INSERT"))));
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
-                        .content(aluno("11144477735", "primeiro@example.com")))
+                        .content(aluno("36084852955", "primeiro@example.com")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"));
-        mvc.perform(get("/usuario/CPF/52998224725"))
+        mvc.perform(get("/usuario/CPF/45074952883"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.nome").value("Aluno Teste"));
     }
 
     @Test
     void cnhDuplicadaRetorna409SemDeixarUsuarioParcial() throws Exception {
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
-                        .content(instrutor("12345678909", "instrutor1@example.com")))
+                        .content(instrutor("51131154444", "instrutor1@example.com")))
                 .andExpect(status().isOk());
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
-                        .content(instrutor("39053344705", "instrutor2@example.com")))
+                        .content(instrutor("86840102130", "instrutor2@example.com")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"));
-        mvc.perform(get("/usuario/CPF/39053344705"))
+        mvc.perform(get("/usuario/CPF/86840102130"))
                 .andExpect(status().isNotFound());
     }
 
