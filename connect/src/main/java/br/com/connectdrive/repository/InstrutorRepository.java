@@ -18,7 +18,8 @@ import br.com.connectdrive.enums.Sexo;
 public interface InstrutorRepository extends JpaRepository<Instrutor, Long> {
 
     Optional<Instrutor> findByNumCnh(String numCnh);
-    boolean existsByNumCnh(String numCnh);
+
+    boolean existsByNumCnhOrCpfOrEmail(String numCnh, String cpf, String email);
 
 
     List<Instrutor> findByNotaMedia(double notaMedia);
