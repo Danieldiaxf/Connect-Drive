@@ -33,6 +33,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return responder(ex, HttpStatus.NOT_FOUND, "USUARIO_NAO_ENCONTRADO", ex.getMessage(), request);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
+        return responder(ex, HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", ex.getMessage(), request);
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Object> handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
         return responder(ex, HttpStatus.CONFLICT, "CONFLITO_DADOS",
@@ -72,12 +77,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return criarErro("VALIDACAO_DADOS", mensagemDeValidacao(validacao));
         }
 
-        if (ex instanceof HttpMessageNotReadableException) {
+        if (ex instanceof HttpMessageNotReadableException naoLegivel) {
+            IllegalArgumentException ilegal = encontrarCausa(naoLegivel, IllegalArgumentException.class);
+            if (ilegal != null) {
+                return criarErro("REQUISICAO_INVALIDA", ilegal.getMessage());
+            }
             return criarErro("REQUISICAO_INVALIDA",
                     "JSON inválido, corpo ausente ou valor incompatível com o campo informado.");
         }
 
         if (ex instanceof MethodArgumentTypeMismatchException parametro) {
+            IllegalArgumentException ilegal = encontrarCausa(parametro, IllegalArgumentException.class);
+            if (ilegal != null) {
+                return criarErro("PARAMETRO_INVALIDO", ilegal.getMessage());
+            }
             return criarErro("PARAMETRO_INVALIDO",
                     "O parâmetro '" + parametro.getName() + "' possui um formato inválido.");
         }
@@ -114,6 +127,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             String mensagem, WebRequest request) {
         registrar(ex, status, codigo, request);
         return ResponseEntity.status(status).body(criarErro(codigo, mensagem));
+    }
+
+    private <T extends Throwable> T encontrarCausa(Throwable ex, Class<T> tipo) {
+        Throwable atual = ex;
+        while (atual != null) {
+            if (tipo.isInstance(atual)) {
+                return tipo.cast(atual);
+            }
+            atual = atual.getCause();
+        }
+        return null;
     }
 
     private void registrar(Exception ex, HttpStatusCode status, String codigo, WebRequest request) {
