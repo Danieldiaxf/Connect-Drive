@@ -11,10 +11,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,6 +31,9 @@ class InstrutorServiceTest {
     @Mock
     private InstrutorMapper mapper;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     @InjectMocks
     private InstrutorService service;
 
@@ -38,8 +43,11 @@ class InstrutorServiceTest {
         Instrutor instrutor = new Instrutor();
 
         when(mapper.toEntity(dto)).thenReturn(instrutor);
+        when(passwordEncoder.encode("SenhaTeste123!")).thenReturn("hash-falso");
 
         service.salvarInstrutor(dto);
+        assertEquals("hash-falso", instrutor.getSenha());
+
 
         verify(mapper).toEntity(dto);
         verify(repository).save(instrutor);

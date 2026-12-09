@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 
@@ -27,6 +28,9 @@ class AlunoServiceTest {
     @Mock
     private AlunoMapper mapper;
 
+    @Mock 
+    private PasswordEncoder passwordEncoder;
+
     @InjectMocks
     private AlunoService alunoService;
 
@@ -36,10 +40,11 @@ class AlunoServiceTest {
         Aluno aluno = new Aluno();
 
         when(mapper.toEntity(dto)).thenReturn(aluno);
-
+        when(passwordEncoder.encode("SenhaTeste123!")).thenReturn("hash-falso");
         alunoService.criarAluno(dto);
 
         assertNotNull(aluno.getMatricula());
+        assertEquals("hash-falso",aluno.getSenha());
         assertTrue(
                 aluno.getMatricula().matches("[0-9A-F]{11}"),
                 "A matrícula deve conter 11 caracteres hexadecimais maiúsculos"
