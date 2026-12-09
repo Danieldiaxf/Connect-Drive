@@ -1,6 +1,7 @@
 package br.com.connectdrive.Controller;
 
 import br.com.connectdrive.Services.UsuarioService;
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.resp.UsuarioResponseDTO;
 import br.com.connectdrive.enums.Sexo;
 import org.junit.jupiter.api.Test;
@@ -43,14 +44,14 @@ class UsuarioControllerTest {
 
     @Test
     void deveBuscarUsuarioPorCpfERetornar200() throws Exception {
-        when(usuarioService.findByCpf("52998224725"))
+        when(usuarioService.findByCpf( new Cpf("52998224725") ))
                 .thenReturn(Optional.of(criarResponse()));
 
-        mockMvc.perform(get("/usuario/CPF/52998224725"))
+        mockMvc.perform(get("/usuario/cpf/52998224725"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Usuario de Teste"));
 
-        verify(usuarioService).findByCpf("52998224725");
+        verify(usuarioService).findByCpf( new Cpf("52998224725") );
     }
 
     @Test
@@ -58,7 +59,7 @@ class UsuarioControllerTest {
         when(usuarioService.findByEmail("usuario@example.com"))
                 .thenReturn(Optional.of(criarResponse()));
 
-        mockMvc.perform(get("/usuario/Email/usuario@example.com"))
+        mockMvc.perform(get("/usuario/email/usuario@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Usuario de Teste"));
 

@@ -1,6 +1,7 @@
 package br.com.connectdrive.Controller;
 
 import br.com.connectdrive.Services.AlunoService;
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.req.AlunoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
 import br.com.connectdrive.enums.CategoriaPretendido;
@@ -121,7 +122,7 @@ class AlunoControllerTest {
     private AlunoRequestDTO criarRequestValido() {
         return new AlunoRequestDTO(
                 "Aluno de Teste",
-                "52998224725",
+                new Cpf("52998224725"),
                 LocalDate.of(2000, 1, 15),
                 Sexo.MASCULINO,
                 "aluno@example.com",

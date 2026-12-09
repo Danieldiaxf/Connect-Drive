@@ -1,7 +1,8 @@
 package br.com.connectdrive.Services;
 
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.req.AlunoRequestDTO;
-import br.com.connectdrive.entities.Aluno;
+import br.com.connectdrive.domain.entities.Aluno;
 import br.com.connectdrive.enums.CategoriaPretendido;
 import br.com.connectdrive.enums.Sexo;
 import br.com.connectdrive.mapper.AlunoMapper;
@@ -88,7 +89,7 @@ class AlunoServiceTest {
     private AlunoRequestDTO criarRequestValido() {
         return new AlunoRequestDTO(
                 "Aluno de Teste",
-                "52998224725",
+                 new Cpf("52998224725"),
                 LocalDate.of(2000, 1, 15),
                 Sexo.MASCULINO,
                 "aluno@example.com",

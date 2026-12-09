@@ -1,7 +1,8 @@
 package br.com.connectdrive.Services;
 
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.req.InstrutorRequestDTO;
-import br.com.connectdrive.entities.Instrutor;
+import br.com.connectdrive.domain.entities.Instrutor;
 import br.com.connectdrive.enums.CategoriaCNH;
 import br.com.connectdrive.enums.Sexo;
 import br.com.connectdrive.mapper.InstrutorMapper;
@@ -84,7 +85,7 @@ class InstrutorServiceTest {
     private InstrutorRequestDTO criarRequestValido() {
         return new InstrutorRequestDTO(
                 "Instrutor de Teste",
-                "52998224725",
+                new Cpf( "52998224725" ) ,
                 LocalDate.of(1990, 5, 20),
                 Sexo.MASCULINO,
                 "instrutor@example.com",

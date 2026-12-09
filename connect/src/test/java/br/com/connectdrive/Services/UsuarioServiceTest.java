@@ -1,6 +1,7 @@
 package br.com.connectdrive.Services;
 
-import br.com.connectdrive.entities.Aluno;
+import br.com.connectdrive.domain.VOs.Cpf;
+import br.com.connectdrive.domain.entities.Aluno;
 import br.com.connectdrive.exceptions.UserNotFound;
 import br.com.connectdrive.mapper.UsuarioMapper;
 import br.com.connectdrive.repository.UsuarioRepository;
@@ -29,7 +30,7 @@ class UsuarioServiceTest {
     @Test
     void deveLancarExcecaoEspecificaNasConsultasSemResultado() {
         assertThrows(UserNotFound.class, () -> service.findById(1L));
-        assertThrows(UserNotFound.class, () -> service.findByCpf("12345678901"));
+        assertThrows(UserNotFound.class, () -> service.findByCpf( new Cpf( "52998224725" ) ));
         assertThrows(UserNotFound.class, () -> service.findByEmail("teste@example.com"));
         verifyNoInteractions(mapper);
     }
