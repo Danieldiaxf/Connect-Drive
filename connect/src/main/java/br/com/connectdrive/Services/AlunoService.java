@@ -4,6 +4,7 @@ import br.com.connectdrive.dto.req.AlunoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
 import br.com.connectdrive.entities.Aluno;
 import br.com.connectdrive.enums.CategoriaPretendido;
+import br.com.connectdrive.exceptions.RecursoDuplicadoException;
 import br.com.connectdrive.exceptions.UserNotFound;
 import br.com.connectdrive.mapper.AlunoMapper;
 import br.com.connectdrive.repository.AlunoRepository;
@@ -29,6 +30,10 @@ public class AlunoService {
     public void criarAluno( AlunoRequestDTO alunoDTO ) {
 
         log.info( "Requisicao criarAluno solicitada as {}", LocalTime.now( ) );
+
+        if( alunoRepository.existsByCpfOrEmail( alunoDTO.cpf( ), alunoDTO.email( ) ) ){
+            throw new RecursoDuplicadoException( "Já existe um aluno cadastrado com o CPF ou e-mail informados." );
+        }
 
         Aluno alunoEntity = mapper.toEntity( alunoDTO );
 
