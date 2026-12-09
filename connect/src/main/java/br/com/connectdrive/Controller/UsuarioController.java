@@ -21,13 +21,13 @@ public class UsuarioController {
         return usuarioService.findById( id );
     }
 
-    @GetMapping("/CPF/{cpf}")
+    @GetMapping("/cpf/{cpf}")
     @ResponseStatus(HttpStatus.OK)
     public Optional<UsuarioResponseDTO> findByCpf( @PathVariable String cpf ) {
         return usuarioService.findByCpf( cpf );
     }
 
-    @GetMapping("/Email/{email}")
+    @GetMapping("/email/{email}")
     @ResponseStatus(HttpStatus.OK)
     public Optional<UsuarioResponseDTO> findByEmail( @PathVariable String email ) {
         return usuarioService.findByEmail( email );
