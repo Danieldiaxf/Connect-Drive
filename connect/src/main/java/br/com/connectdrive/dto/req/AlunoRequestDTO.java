@@ -1,9 +1,9 @@
 package br.com.connectdrive.dto.req;
 
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.enums.CategoriaPretendido;
 import br.com.connectdrive.enums.Sexo;
 import jakarta.validation.constraints.*;
-import org.hibernate.validator.constraints.br.CPF;
 
 import java.time.LocalDate;
 
@@ -12,10 +12,8 @@ public record AlunoRequestDTO(
         @Size(max = 120, message = "deve ter no máximo 120 caracteres")
         String nome,
 
-        @Pattern(regexp = "\\d{11}", message = "O CPF deve conter apenas 11 dígitos numéricos")
-        @NotBlank(message = "Por favor, informe o seu CPF")
-        @CPF(message = "deve ser um CPF válido")
-        String cpf,
+        @NotNull(message = "Por favor, informe o seu CPF")
+        Cpf cpf,
 
         @NotNull(message = "Por favor, informe a sua data de nascimento do aluno")
         @Past(message = "A data de nascimento deve ser inferior a data atual!")

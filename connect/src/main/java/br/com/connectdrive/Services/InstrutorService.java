@@ -2,7 +2,7 @@ package br.com.connectdrive.Services;
 
 import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.dto.resp.InstrutorResponseDTO;
-import br.com.connectdrive.entities.Instrutor;
+import br.com.connectdrive.domain.entities.Instrutor;
 import br.com.connectdrive.enums.Sexo;
 import br.com.connectdrive.exceptions.RecursoDuplicadoException;
 import br.com.connectdrive.exceptions.UserNotFound;

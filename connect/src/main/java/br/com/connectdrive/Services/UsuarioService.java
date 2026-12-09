@@ -1,7 +1,8 @@
 package br.com.connectdrive.Services;
 
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.resp.UsuarioResponseDTO;
-import br.com.connectdrive.entities.Usuario;
+import br.com.connectdrive.domain.entities.Usuario;
 import br.com.connectdrive.exceptions.UserNotFound;
 import br.com.connectdrive.mapper.UsuarioMapper;
 import br.com.connectdrive.repository.UsuarioRepository;
@@ -30,7 +31,7 @@ public class UsuarioService {
         return mapper.toOptionalDTO( Optional.of(usuario) );
     }
 
-    public Optional<UsuarioResponseDTO> findByCpf( String cpf ) {
+    public Optional<UsuarioResponseDTO> findByCpf( Cpf cpf ) {
 
         log.info( "Requisicao findByCpf solicitada as {} para o usuario {}", LocalTime.now( ), cpf );
 

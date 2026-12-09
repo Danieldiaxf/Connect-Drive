@@ -1,6 +1,7 @@
 package br.com.connectdrive.Controller;
 
 import br.com.connectdrive.Services.UsuarioService;
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.resp.UsuarioResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,7 +24,7 @@ public class UsuarioController {
 
     @GetMapping("/cpf/{cpf}")
     @ResponseStatus(HttpStatus.OK)
-    public Optional<UsuarioResponseDTO> findByCpf( @PathVariable String cpf ) {
+    public Optional<UsuarioResponseDTO> findByCpf( @PathVariable Cpf cpf ) {
         return usuarioService.findByCpf( cpf );
     }
 

@@ -2,7 +2,7 @@ package br.com.connectdrive.Services;
 
 import br.com.connectdrive.dto.req.AlunoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
-import br.com.connectdrive.entities.Aluno;
+import br.com.connectdrive.domain.entities.Aluno;
 import br.com.connectdrive.enums.CategoriaPretendido;
 import br.com.connectdrive.exceptions.RecursoDuplicadoException;
 import br.com.connectdrive.exceptions.UserNotFound;
