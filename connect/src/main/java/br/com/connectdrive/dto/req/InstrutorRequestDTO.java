@@ -31,7 +31,11 @@ public record InstrutorRequestDTO(
         String email,
 
         @NotBlank(message = "Por favor, informe a sua senha")
-        @Size(max = 255, message = "deve ter no máximo 255 caracteres")
+        @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres")
+        @Pattern(
+                regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$",
+                message = "A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número"
+        )
         String senha,
 
         @NotBlank(message = "Por favor, informe o seu telefone de contato")
