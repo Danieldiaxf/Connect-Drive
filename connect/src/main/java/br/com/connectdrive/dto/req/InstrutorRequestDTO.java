@@ -7,72 +7,74 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.hibernate.validator.constraints.br.CPF;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record InstrutorRequestDTO(
-        @NotBlank(message = "é obrigatório")
+        @NotBlank(message = "Por favor, informe o seu nome")
         @Size(max = 120, message = "deve ter no máximo 120 caracteres")
         String nome,
 
-        @NotBlank(message = "é obrigatório")
+        @NotBlank(message = "Por favor, informe o seu CPF")
         @Size(max = 11, message = "deve ter no máximo 11 caracteres")
+        @CPF(message = "deve ser um CPF válido")
         String cpf,
 
-        @NotNull(message = "é obrigatória")
+        @NotNull(message = "Por favor, informe a sua data de nascimento")
         LocalDate dataNasc,
 
-        @NotNull(message = "é obrigatório")
+        @NotNull(message = "Por favor, informe o seu sexo")
         Sexo sexo,
 
-        @NotBlank(message = "é obrigatório")
+        @NotBlank(message = "Por favor, informe o seu e-mail")
         @Email(message = "deve ser um e-mail válido")
         @Size(max = 160, message = "deve ter no máximo 160 caracteres")
         String email,
 
-        @NotBlank(message = "é obrigatória")
+        @NotBlank(message = "Por favor, informe a sua senha")
         @Size(max = 255, message = "deve ter no máximo 255 caracteres")
         String senha,
 
-        @NotBlank(message = "é obrigatório")
+        @NotBlank(message = "Por favor, informe o seu telefone de contato")
         @Size(max = 20, message = "deve ter no máximo 20 caracteres")
         String telefone,
 
-        @NotBlank(message = "é obrigatória")
+        @NotBlank(message = "Por favor, informe a sua cidade!")
         @Size(max = 100, message = "deve ter no máximo 100 caracteres")
         String cidade,
 
-        @NotBlank(message = "é obrigatória")
+        @NotBlank(message = "Por favor, informe a UF!")
         @Size(max = 2, message = "deve ter no máximo 2 caracteres")
         String uf,
 
-        @Size(max = 500, message = "deve ter no máximo 500 caracteres")
+        @Size(max = 500, message = "sua foto de perfil deve ter no máximo 500 caracteres")
         String fotoUrl,
 
-        @NotBlank(message = "é obrigatório")
+        @NotBlank(message = "Por favor, informe o número da CNH do instrutor!")
         @Size(max = 20, message = "deve ter no máximo 20 caracteres")
         String numCnh,
 
-        @NotNull(message = "é obrigatória")
+        @NotNull(message = "Por favor, informe a categoria da CNH do instrutor!")
         CategoriaCNH categoriaCnh,
 
-        @NotBlank(message = "é obrigatório")
+        @NotBlank(message = "Por favor, informe o veículo que será utilizado!")
         @Size(max = 100, message = "deve ter no máximo 100 caracteres")
         String carro,
 
-        @NotBlank(message = "é obrigatória")
+        @NotBlank(message = "Por favor, informe a placa do veículo")
         @Size(max = 10, message = "deve ter no máximo 10 caracteres")
         String placaCarro,
 
-        @NotNull(message = "é obrigatório")
+        @NotNull(message = "Por favor, informe o preço por hora")
         @Digits(integer = 8, fraction = 2, message = "deve ter até 8 dígitos inteiros e 2 decimais")
         BigDecimal precoHora,
 
         @Size(max = 1000, message = "deve ter no máximo 1000 caracteres")
         String bio,
 
-        @NotNull(message = "é obrigatório")
+        @NotNull(message = "Por favor, informe os anos de experiência")
         Integer anosExperiencia
 ) {
 }

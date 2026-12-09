@@ -75,7 +75,7 @@ class TratamentoExcecoesIntegrationTest {
         mvc.perform(post(rota).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("VALIDACAO_DADOS"))
-                .andExpect(jsonPath("$.mensagem", containsString("nome: é obrigatório")));
+                .andExpect(jsonPath("$.mensagem", containsString("nome: Por favor, informe o seu nome")));
     }
 
     @ParameterizedTest
@@ -122,31 +122,31 @@ class TratamentoExcecoesIntegrationTest {
     @Test
     void cpfEEmailDuplicadosRetornam409SemExporSql() throws Exception {
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
-                        .content(aluno("11111111111", "primeiro@example.com")))
+                        .content(aluno("45074952883", "primeiro@example.com")))
                 .andExpect(status().isNoContent());
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
-                        .content(aluno("11111111111", "segundo@example.com")))
+                        .content(aluno("45074952883", "segundo@example.com")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"))
                 .andExpect(content().string(not(containsString("INSERT"))));
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
-                        .content(aluno("22222222222", "primeiro@example.com")))
+                        .content(aluno("36084852955", "primeiro@example.com")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"));
-        mvc.perform(get("/usuario/CPF/11111111111"))
+        mvc.perform(get("/usuario/CPF/45074952883"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.nome").value("Aluno Teste"));
     }
 
     @Test
     void cnhDuplicadaRetorna409SemDeixarUsuarioParcial() throws Exception {
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
-                        .content(instrutor("33333333333", "instrutor1@example.com")))
+                        .content(instrutor("51131154444", "instrutor1@example.com")))
                 .andExpect(status().isOk());
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
-                        .content(instrutor("44444444444", "instrutor2@example.com")))
+                        .content(instrutor("86840102130", "instrutor2@example.com")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"));
-        mvc.perform(get("/usuario/CPF/44444444444"))
+        mvc.perform(get("/usuario/CPF/86840102130"))
                 .andExpect(status().isNotFound());
     }
 
