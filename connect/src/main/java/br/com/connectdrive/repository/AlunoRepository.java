@@ -13,7 +13,10 @@ import br.com.connectdrive.enums.CategoriaPretendido;
 public interface AlunoRepository extends JpaRepository<Aluno, Long> {
 
     Optional<Aluno> findByMatricula (String matricula);
+
     boolean existsByMatricula(String matricula);
+    boolean existsByCpfOrEmail(String cpf, String email);
+
 
     List<Aluno> findByCategoriaPretendida(CategoriaPretendido categoria);
 
