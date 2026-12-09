@@ -55,4 +55,13 @@ public record AlunoRequestDTO(
         @NotNull(message = "Por favor, informe a categoria pretendida do aluno")
         CategoriaPretendido categoriaPretendida
 ) {
+
+        @AssertTrue(message = "A idade mínima é 18 anos!")
+        public boolean IsIdadeMinimaValida( ){
+                if( dataNasc == null ){
+                        return true;
+                }
+                return !dataNasc.isAfter( LocalDate.now( ).minusYears( 21 ) );
+        }
+
 }
