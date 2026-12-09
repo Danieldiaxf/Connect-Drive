@@ -9,6 +9,8 @@ import br.com.connectdrive.mapper.AlunoMapper;
 import br.com.connectdrive.repository.AlunoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,7 @@ public class AlunoService {
 
     private final AlunoRepository alunoRepository;
     private final AlunoMapper mapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public void criarAluno( AlunoRequestDTO alunoDTO ) {
@@ -31,6 +34,7 @@ public class AlunoService {
         log.info( "Requisicao criarAluno solicitada as {}", LocalTime.now( ) );
 
         Aluno alunoEntity = mapper.toEntity( alunoDTO );
+        alunoEntity.setSenha( passwordEncoder.encode( alunoDTO.senha( )));
 
         String matriculaGerada = UUID.randomUUID().toString()
                 .replace("-", "")
