@@ -1,4 +1,4 @@
-package br.com.connectdrive.entities;
+package br.com.connectdrive.domain.entities;
 
 import br.com.connectdrive.enums.CategoriaPretendido;
 import jakarta.persistence.Column;

@@ -1,17 +1,9 @@
-package br.com.connectdrive.entities;
+package br.com.connectdrive.domain.entities;
 
+import br.com.connectdrive.domain.VOs.Converters.CpfConverter;
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.enums.Sexo;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Inheritance;
-import jakarta.persistence.InheritanceType;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -35,8 +27,9 @@ public abstract class Usuario {
     @Column(nullable = false, length = 120)
     private String nome;
 
+    @Convert(converter = CpfConverter.class)
     @Column(nullable = false, unique = true, length = 11)
-    private String cpf;
+    private Cpf cpf;
 
     @Column(name = "data_nascimento", nullable = false)
     private LocalDate dataNasc;

@@ -1,8 +1,9 @@
 package br.com.connectdrive.repository;
 
+import br.com.connectdrive.domain.VOs.Cpf;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import br.com.connectdrive.entities.Instrutor;
+import br.com.connectdrive.domain.entities.Instrutor;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,7 +20,7 @@ public interface InstrutorRepository extends JpaRepository<Instrutor, Long> {
 
     Optional<Instrutor> findByNumCnh(String numCnh);
 
-    boolean existsByNumCnhOrCpfOrEmail(String numCnh, String cpf, String email);
+    boolean existsByNumCnhOrCpfOrEmail(String numCnh, Cpf cpf, String email);
 
 
     List<Instrutor> findByNotaMedia(double notaMedia);
