@@ -59,7 +59,7 @@ public record AlunoRequestDTO(
                 if( dataNasc == null ){
                         return true;
                 }
-                return !dataNasc.isAfter( LocalDate.now( ).minusYears( 21 ) );
+                return !dataNasc.isAfter( LocalDate.now( ).minusYears( 18 ) );
         }
 
 }
