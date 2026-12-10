@@ -1,9 +1,10 @@
 package br.com.connectdrive.Services;
 
+import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.req.LoginRequestDTO;
 import br.com.connectdrive.dto.resp.LoginResponseDTO;
-import br.com.connectdrive.entities.Aluno;
-import br.com.connectdrive.entities.Instrutor;
+import br.com.connectdrive.domain.entities.Aluno;
+import br.com.connectdrive.domain.entities.Instrutor;
 import br.com.connectdrive.enums.TipoUsuario;
 import br.com.connectdrive.exceptions.CredenciaisInvalidasException;
 import br.com.connectdrive.repository.UsuarioRepository;
@@ -22,9 +23,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AuthServiceTest {
+public class AuthServiceTest {
 
-    private static final String CPF = "52998224725";
+    public static final Cpf CPF = new Cpf("50934442860");
     private static final String SENHA = "SenhaTeste123!";
     private static final String HASH = "hash-do-banco";
 
