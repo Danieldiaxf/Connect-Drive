@@ -40,7 +40,7 @@ class GlobalExceptionHandlerTest {
 
     static Stream<Arguments> erros() {
         return Stream.of(
-                Arguments.of(new UserNotFound("Usuário não encontrado."), 404, "USUARIO_NAO_ENCONTRADO"),
+                Arguments.of(new UserNotFound("Usuǭrio nǜo encontrado."), 404, "USUARIO_NAO_ENCONTRADO"),
                 Arguments.of(new DataIntegrityViolationException("SQL secreto"), 409, "CONFLITO_DADOS"),
                 Arguments.of(new DuplicateKeyException("SQL secreto"), 409, "CONFLITO_DADOS"),
                 Arguments.of(new DataAccessResourceFailureException("SQL secreto"), 503, "BANCO_INDISPONIVEL"),
@@ -49,7 +49,7 @@ class GlobalExceptionHandlerTest {
                 Arguments.of(new QueryTimeoutException("SQL secreto"), 503, "BANCO_INDISPONIVEL"),
                 Arguments.of(new InvalidDataAccessResourceUsageException("SQL secreto"), 500, "ERRO_BANCO_DADOS"),
                 Arguments.of(new IllegalStateException("detalhe secreto"), 500, "ERRO_INTERNO"),
-                Arguments.of(new IllegalArgumentException("detalhe secreto"), 500, "ERRO_INTERNO"),
+                Arguments.of(new IllegalArgumentException("Dados inválidos."), 400, "REQUISICAO_INVALIDA"),
                 Arguments.of(new ResponseStatusException(HttpStatus.NOT_FOUND, "detalhe secreto"), 404, "ROTA_NAO_ENCONTRADA"),
                 Arguments.of(new ResponseStatusException(HttpStatus.valueOf(413), "detalhe secreto"), 413, "REQUISICAO_MUITO_GRANDE"),
                 Arguments.of(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "detalhe secreto"), 503, "SERVICO_INDISPONIVEL")
