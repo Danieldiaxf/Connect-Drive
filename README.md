@@ -169,7 +169,6 @@ classDiagram
         -String fotoUrl
         -LocalDateTime dataCadastro
         +calcularIdade() int
-        +autenticar(String senha) boolean
     }
 
     class Aluno {

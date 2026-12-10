@@ -17,7 +17,6 @@ import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
-import java.util.Objects;
 
 @Entity
 @Table(name = "usuarios")
@@ -78,9 +77,5 @@ public abstract class Usuario {
             throw new IllegalStateException("A data de nascimento não foi informada");
         }
         return Period.between(dataNasc, LocalDate.now()).getYears();
-    }
-
-    public boolean autenticar(String senha) {
-        return Objects.equals(this.senha, senha);
     }
 }
