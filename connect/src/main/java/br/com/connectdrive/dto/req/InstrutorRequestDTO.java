@@ -34,7 +34,7 @@ public record InstrutorRequestDTO(
         String email,
 
         @NotBlank(message = "Por favor, informe a sua senha")
-        @Size(max = 255, message = "deve ter no máximo 255 caracteres")
+        @Size(max = 72, message = "deve ter no máximo 72 caracteres")
         String senha,
 
         @NotBlank(message = "Por favor, informe o seu telefone de contato")

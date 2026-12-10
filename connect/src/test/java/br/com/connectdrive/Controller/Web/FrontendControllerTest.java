@@ -26,6 +26,13 @@ class FrontendControllerTest {
     }
 
     @Test
+    void deveEncaminharRotaDeLoginParaIndex() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"));
+    }
+
+    @Test
     void deveEncaminharRotasDeAlunosParaIndex() throws Exception {
         mockMvc.perform(get("/alunos"))
                 .andExpect(forwardedUrl("/index.html"));
