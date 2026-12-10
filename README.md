@@ -26,9 +26,9 @@ Projeto desenvolvido por estudantes do **UniCEUB**.
 
 ## Estado do projeto
 
-O projeto está em **desenvolvimento**. A fase de análise e modelagem (Documento de Visão, casos de uso, protótipo) está concluída, e a implementação cobre hoje o **cadastro e a consulta de alunos e instrutores**, com banco versionado por migrations e ambiente completo em Docker.
+O projeto está em **desenvolvimento**. A fase de análise e modelagem (Documento de Visão, casos de uso, protótipo) está concluída, e a implementação cobre hoje o **cadastro e a consulta de alunos e instrutores** e o **login por CPF e senha** (`POST /auth/login`, com senha armazenada em hash BCrypt), com banco versionado por migrations e ambiente completo em Docker.
 
-Login, solicitação de contato, avaliações e chat ainda **não foram implementados**. A seção [Funcionalidades](#funcionalidades) mostra o status de cada caso de uso.
+A tela de login no frontend, a proteção das demais rotas, a solicitação de contato, as avaliações e o chat ainda **não foram implementados**. A seção [Funcionalidades](#funcionalidades) mostra o status de cada caso de uso.
 
 ## Equipe
 
@@ -66,7 +66,7 @@ Legenda: ✅ implementado · 🟡 parcial · ⬜ não implementado
 
 | Caso de uso | Descrição | Status |
 |---|---|---|
-| UC08 | Login por CPF e senha | ⬜ |
+| UC08 | Login por CPF e senha | 🟡 API pronta (`POST /auth/login`). Falta a tela no frontend. |
 | UC09 | Chat entre aluno e instrutor, liberado só após a solicitação ser aprovada | ⬜ |
 
 ### Fora do escopo (decisão do projeto)
@@ -90,6 +90,7 @@ Os requisitos funcionais correspondem aos casos de uso da seção anterior. As r
 - **RF06.** O aluno busca instrutores por nome, cidade, carro, categoria e sexo.
 - **RF07.** O chat só é habilitado quando o instrutor aprova a solicitação de contato.
 - **RF08.** As avaliações usam a escala de 1 a 5 estrelas.
+- **RF09.** O usuário se autentica por CPF e senha. A senha é armazenada com hash BCrypt e nunca é devolvida pela API.
 
 ### Requisitos não funcionais
 
@@ -102,8 +103,8 @@ Os requisitos funcionais correspondem aos casos de uso da seção anterior. As r
 | Disponibilidade | 99,5% em horário comercial, com backup diário | Não aplicável ainda |
 | Cobertura de testes unitários | 70% | Não medida |
 | Acessibilidade | WCAG 2.1 AA | Não avaliada |
-| Armazenamento seguro de senha | Criptografia da senha | ⬜ Hoje a senha é gravada em texto puro |
-| Autenticação | OAuth2 | ⬜ |
+| Armazenamento seguro de senha | Criptografia da senha | ✅ Hash BCrypt (`spring-security-crypto`). A migration `V3` converteu as senhas já existentes. |
+| Autenticação | OAuth2 | 🟡 Login por CPF e senha, sem sessão nem token. OAuth2 não foi implementado. |
 | Trilha de auditoria | Logs de auditoria imutáveis | ⬜ |
 | LGPD | Retificação, eliminação e controle de acesso a dados pessoais | 🟡 Existe exclusão de usuário. O restante depende de autenticação. |
 
@@ -142,6 +143,7 @@ flowchart LR
 | Migrations | Flyway |
 | Frontend | Angular 17 (standalone components, Reactive Forms) |
 | Build | Maven (wrapper incluso), empacotamento `war` |
+| Segurança | Spring Security Crypto (BCrypt) para o hash de senhas |
 | Testes | JUnit 5, Mockito e MockMvc |
 | Infra | Docker e Docker Compose, pgAdmin |
 | CI | GitHub Actions |
@@ -230,11 +232,11 @@ As classes **Solicitação de Contato**, **Avaliação**, **Chat** e **Mensagem*
 
 ## Modelo de dados
 
-Criado pela migration `V1__schema_inicial.sql`. O Hibernate roda com `ddl-auto=validate`, então o schema só muda por novas migrations.
+Criado pelas migrations `V1__schema_inicial.sql` (tabelas), `V2__dados_iniciais.sql` (dados de exemplo) e `V3__hash_senhas.sql` (converte as senhas existentes para hash BCrypt, usando a extensão `pgcrypto` do PostgreSQL). O Hibernate roda com `ddl-auto=validate`, então o schema só muda por novas migrations.
 
 | Tabela | Chave | Colunas principais |
 |---|---|---|
-| `usuarios` | `id` (identity) | nome, cpf (único), data_nascimento, sexo, email (único), senha, telefone, cidade, uf, foto_url, data_cadastro |
+| `usuarios` | `id` (identity) | nome, cpf (único), data_nascimento, sexo, email (único), senha (hash BCrypt de 60 caracteres), telefone, cidade, uf, foto_url, data_cadastro |
 | `alunos` | `usuario_id` (FK `usuarios`) | matricula (única), categoria_pretendida |
 | `instrutores` | `usuario_id` (FK `usuarios`) | numero_cnh (único), categoria_cnh, carro, placa_carro, preco_hora, bio, anos_experiencia, status_verificacao, nota_media |
 
@@ -253,6 +255,7 @@ Criado pela migration `V1__schema_inicial.sql`. O Hibernate roda com `ddl-auto=v
 | `GET` | `/usuario/CPF/{cpf}` | Busca usuário por CPF | `200` |
 | `GET` | `/usuario/Email/{email}` | Busca usuário por e-mail | `200` |
 | `DELETE` | `/usuario/{id}` | Exclui um usuário | `204` |
+| `POST` | `/auth/login` | Autentica por CPF e senha | `200` |
 
 Exemplo de cadastro de aluno:
 
@@ -273,6 +276,24 @@ curl -X POST http://localhost:8080/aluno \
     "categoriaPretendida": "B"
   }'
 ```
+
+### Login
+
+```bash
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{ "cpf": "52998224725", "senha": "SenhaTeste123!" }'
+```
+
+| Situação | Resposta |
+|---|---|
+| CPF e senha corretos | `200` com `{ "id": 1, "nome": "Instrutor de Teste", "tipo": "INSTRUTOR" }` (o `tipo` é `ALUNO` ou `INSTRUTOR`) |
+| CPF inexistente ou senha errada | `401` com `codigo` `CREDENCIAIS_INVALIDAS`. A mensagem é a mesma nos dois casos, para não revelar quais CPFs têm cadastro. |
+| CPF ou senha vazios | `400` com `codigo` `VALIDACAO_DADOS` |
+
+O usuário de exemplo acima vem da migration `V2` e serve apenas para uso local. A senha é limitada a 72 caracteres, limite do BCrypt.
+
+O login confere a identidade, mas **não cria sessão nem token**: as demais rotas continuam públicas. Veja [Limitações conhecidas](#limitações-conhecidas).
 
 Os cenários de teste da API estão descritos em [TESTE.md](TESTE.md).
 
@@ -350,8 +371,10 @@ cd connect
 | `InstrutorControllerTest` | Cadastro, consulta por CNH, listagem por sexo e nota, e sexo inválido |
 | `UsuarioControllerTest` | Consulta por ID, CPF e e-mail, e exclusão de usuário |
 | `FrontendControllerTest` | Encaminhamento das rotas da SPA para `index.html` |
-| `AlunoServiceTest` | Cadastro de aluno, geração de matrícula e falhas de mapeamento e persistência |
-| `InstrutorServiceTest` | Cadastro de instrutor e tratamento de falhas |
+| `AlunoServiceTest` | Cadastro de aluno, geração de matrícula, gravação da senha com hash e falhas de mapeamento e persistência |
+| `InstrutorServiceTest` | Cadastro de instrutor, gravação da senha com hash e tratamento de falhas |
+| `AuthServiceTest` | Login de aluno e de instrutor, senha errada e CPF inexistente |
+| `AuthControllerTest` | Login `200`, credenciais inválidas `401`, campos vazios `400` e corpo ausente `400` |
 | `ConnectApplicationTests` | Carregamento do contexto Spring com PostgreSQL via Testcontainers (requer Docker) |
 
 ## CI/CD
@@ -398,8 +421,9 @@ Connect-Drive/
 
 ## Limitações conhecidas
 
-- Não há autenticação nem autorização: todas as rotas são públicas.
-- A senha é gravada em texto puro.
+- O login confere CPF e senha, mas não cria sessão nem token, e não há autorização por perfil: as demais rotas continuam públicas (por exemplo, `DELETE /usuario/{id}` não exige login).
+- Não há limite de tentativas de login, recuperação ou troca de senha.
+- O frontend ainda não tem tela de login.
 - A validação de entrada cobre obrigatoriedade, tamanho, formato de e-mail e precisão do preço, mas não valida dígitos de CPF/CNH, UF, placa ou idade.
 - O tratamento global de exceções está centralizado em `GlobalExceptionHandler`, mas não captura falhas que não chegam ao Spring MVC (inicialização, tarefas em background).
 - O cadastro de instrutor não recebe documentos, e o status `PENDENTE` ainda não tem fluxo de verificação.
@@ -409,7 +433,7 @@ Connect-Drive/
 ## Próximos passos
 
 1. Validação de regras de negócio (dígitos de CPF/CNH, idade mínima, UF e placa).
-2. Autenticação com hash de senha e login (UC08).
+2. Tela de login no frontend e proteção das rotas por sessão ou token, com perfis de acesso (UC08).
 3. Fluxo de verificação do instrutor e upload de documentos.
 4. Busca de instrutores por todos os filtros previstos (UC02).
 5. Solicitação de contato e sua aprovação (UC03 e UC06).
