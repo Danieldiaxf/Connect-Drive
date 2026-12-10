@@ -12,9 +12,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static br.com.connectdrive.Services.AuthServiceTest.CPF;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,14 +31,18 @@ class AuthControllerTest {
 
     @Test
     void deveRetornar200ComOsDadosDoUsuarioQuandoLoginForValido() throws Exception {
-        when(authService.login(new LoginRequestDTO("52998224725", "SenhaTeste123!")))
+        when(authService.login(new LoginRequestDTO(CPF, "@SenhaTeste123!")))
                 .thenReturn(new LoginResponseDTO(1L, "Aluno de Teste", TipoUsuario.ALUNO));
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "cpf": "52998224725", "senha": "SenhaTeste123!" }
-                                """))
+                        {
+                            "cpf": "%s",
+                            "senha": "@SenhaTeste123!"
+                        }
+                        """.formatted(CPF.valor())))
+                .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.nome").value("Aluno de Teste"))
@@ -46,26 +52,28 @@ class AuthControllerTest {
 
     @Test
     void deveRetornar401QuandoCredenciaisForemInvalidas() throws Exception {
-        when(authService.login(new LoginRequestDTO("52998224725", "errada")))
+        when(authService.login(new LoginRequestDTO(CPF, "errada")))
                 .thenThrow(new CredenciaisInvalidasException());
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "cpf": "52998224725", "senha": "errada" }
-                                """))
+                            { "cpf": "%s", "senha": "errada" }
+                            """.formatted(CPF.valor())))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codigo").value("CREDENCIAIS_INVALIDAS"))
                 .andExpect(jsonPath("$.mensagem").value("CPF ou senha inválidos."));
     }
+
 
     @Test
     void deveRetornar400SemChamarOServiceQuandoCamposEstiveremVazios() throws Exception {
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "cpf": "", "senha": "" }
+                                { "cpf": null, "senha": "" }
                                 """))
+                .andDo(print())
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("VALIDACAO_DADOS"));
 

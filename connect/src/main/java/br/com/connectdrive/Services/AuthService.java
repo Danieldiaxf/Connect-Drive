@@ -1,11 +1,11 @@
 package br.com.connectdrive.Services;
 
 
+import br.com.connectdrive.domain.entities.Aluno;
+import br.com.connectdrive.domain.entities.Instrutor;
+import br.com.connectdrive.domain.entities.Usuario;
 import br.com.connectdrive.dto.req.LoginRequestDTO;
 import br.com.connectdrive.dto.resp.LoginResponseDTO;
-import br.com.connectdrive.entities.Aluno;
-import br.com.connectdrive.entities.Instrutor;
-import br.com.connectdrive.entities.Usuario;
 import br.com.connectdrive.enums.TipoUsuario;
 import br.com.connectdrive.exceptions.CredenciaisInvalidasException;
 import br.com.connectdrive.repository.UsuarioRepository;
