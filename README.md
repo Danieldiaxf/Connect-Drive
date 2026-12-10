@@ -26,9 +26,9 @@ Projeto desenvolvido por estudantes do **UniCEUB**.
 
 ## Estado do projeto
 
-O projeto está em **desenvolvimento**. A fase de análise e modelagem (Documento de Visão, casos de uso, protótipo) está concluída, e a implementação cobre hoje o **cadastro e a consulta de alunos e instrutores** e o **login por CPF e senha** (`POST /auth/login`, com senha armazenada em hash BCrypt), com banco versionado por migrations e ambiente completo em Docker.
+O projeto está em **desenvolvimento**. A fase de análise e modelagem (Documento de Visão, casos de uso, protótipo) está concluída, e a implementação cobre hoje o **cadastro e a consulta de alunos e instrutores** e o **login por CPF e senha** (`POST /auth/login` e tela de login em `/login`, com senha armazenada em hash BCrypt), com banco versionado por migrations e ambiente completo em Docker.
 
-A tela de login no frontend, a proteção das demais rotas, a solicitação de contato, as avaliações e o chat ainda **não foram implementados**. A seção [Funcionalidades](#funcionalidades) mostra o status de cada caso de uso.
+A proteção das demais rotas, a solicitação de contato, as avaliações e o chat ainda **não foram implementados**. A seção [Funcionalidades](#funcionalidades) mostra o status de cada caso de uso.
 
 ## Equipe
 
@@ -66,7 +66,7 @@ Legenda: ✅ implementado · 🟡 parcial · ⬜ não implementado
 
 | Caso de uso | Descrição | Status |
 |---|---|---|
-| UC08 | Login por CPF e senha | 🟡 API pronta (`POST /auth/login`). Falta a tela no frontend. |
+| UC08 | Login por CPF e senha | 🟡 API (`POST /auth/login`) e tela de login (`/login`) prontas. Falta proteger as demais rotas. |
 | UC09 | Chat entre aluno e instrutor, liberado só após a solicitação ser aprovada | ⬜ |
 
 ### Fora do escopo (decisão do projeto)
@@ -422,7 +422,7 @@ Connect-Drive/
 
 - O login confere CPF e senha, mas não cria sessão nem token, e não há autorização por perfil: as demais rotas continuam públicas (por exemplo, `DELETE /usuario/{id}` não exige login).
 - Não há limite de tentativas de login, recuperação ou troca de senha.
-- O frontend ainda não tem tela de login.
+- A tela de login guarda o usuário só no navegador (`sessionStorage`), para exibição. O servidor não mantém sessão, e as telas de alunos e instrutores continuam acessíveis sem login.
 - A validação de entrada cobre obrigatoriedade, tamanho, formato de e-mail e precisão do preço, mas não valida dígitos de CPF/CNH, UF, placa ou idade.
 - O tratamento global de exceções está centralizado em `GlobalExceptionHandler`, mas não captura falhas que não chegam ao Spring MVC (inicialização, tarefas em background).
 - O cadastro de instrutor não recebe documentos, e o status `PENDENTE` ainda não tem fluxo de verificação.
@@ -432,7 +432,7 @@ Connect-Drive/
 ## Próximos passos
 
 1. Validação de regras de negócio (dígitos de CPF/CNH, idade mínima, UF e placa).
-2. Tela de login no frontend e proteção das rotas por sessão ou token, com perfis de acesso (UC08).
+2. Proteção das rotas por sessão ou token, com perfis de acesso (UC08).
 3. Fluxo de verificação do instrutor e upload de documentos.
 4. Busca de instrutores por todos os filtros previstos (UC02).
 5. Solicitação de contato e sua aprovação (UC03 e UC06).
