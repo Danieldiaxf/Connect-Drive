@@ -26,11 +26,29 @@ class FrontendControllerTest {
     }
 
     @Test
+    void deveEncaminharRotaDeLoginParaIndex() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"));
+    }
+
+    @Test
     void deveEncaminharRotasDeAlunosParaIndex() throws Exception {
         mockMvc.perform(get("/alunos"))
                 .andExpect(forwardedUrl("/index.html"));
 
         mockMvc.perform(get("/alunos/cadastro"))
+                .andExpect(forwardedUrl("/index.html"));
+    }
+
+    @Test
+    void deveEncaminharRotasDeInstrutoresParaIndex() throws Exception {
+        mockMvc.perform(get("/instrutores"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"));
+
+        mockMvc.perform(get("/instrutores/novo"))
+                .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/index.html"));
     }
 }

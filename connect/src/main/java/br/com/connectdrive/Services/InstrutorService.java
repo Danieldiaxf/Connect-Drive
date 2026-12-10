@@ -10,6 +10,8 @@ import br.com.connectdrive.mapper.InstrutorMapper;
 import br.com.connectdrive.repository.InstrutorRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
@@ -23,6 +25,7 @@ public class InstrutorService {
 
     private final InstrutorRepository repository;
     private final InstrutorMapper mapper;
+    private final PasswordEncoder passwordEncoder;
 
     public void salvarInstrutor( InstrutorRequestDTO dto ) {
 
@@ -35,6 +38,8 @@ public class InstrutorService {
         log.info( "Requisicao de criar Instrutopr solicitada as {}", LocalTime.now( ) );
 
         Instrutor instrutor = mapper.toEntity( dto );
+        Instrutor instrutor = mapper.toEntity( instrutorDTO );
+        instrutor.setSenha(passwordEncoder.encode(instrutorDTO.senha()));
         repository.save( instrutor );
 
     }

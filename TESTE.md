@@ -19,6 +19,7 @@ Convenções de status:
 
 - `GET` com sucesso: `200 OK` (listas vazias retornam `[]`).
 - Cadastro de aluno: `204 No Content`; cadastro de instrutor: `200 OK`; exclusão de usuário: `204 No Content`.
+- Login (`POST /auth/login`): `200 OK` com `id`, `nome` e `tipo`; credenciais inválidas: `401 Unauthorized`.
 - Recurso inexistente em consulta individual: `404 Not Found` (nunca `202` com corpo `null`).
 
 ### Códigos de erro
@@ -28,6 +29,7 @@ Convenções de status:
 | 400 | `VALIDACAO_DADOS` | Campo obrigatório ausente, tamanho inválido, e-mail malformado ou preço com precisão inválida. |
 | 400 | `REQUISICAO_INVALIDA` | JSON malformado, corpo ausente, enum/data incompatível no corpo. |
 | 400 | `PARAMETRO_INVALIDO` | ID, nota ou enum incompatível no caminho da URL. |
+| 401 | `CREDENCIAIS_INVALIDAS` | CPF inexistente ou senha incorreta no login. A mensagem é a mesma nos dois casos. |
 | 404 | `USUARIO_NAO_ENCONTRADO` | Usuário, aluno ou instrutor inexistente em consulta individual; exclusão de usuário inexistente. |
 | 404 | `ROTA_NAO_ENCONTRADA` | Rota/recurso inexistente. |
 | 405 | `METODO_NAO_PERMITIDO` | Método HTTP não suportado para a rota (header `Allow` preservado). |
@@ -221,6 +223,67 @@ A resposta não deve expor a mensagem da exceção, stack trace, SQL ou outros d
 
 Falhas de conexão/transação, timeout ou bloqueio do banco são mapeadas para `503 Service Unavailable` com `codigo` `BANCO_INDISPONIVEL`. Esse cenário não é reproduzido manualmente na suíte HTTP; é validado por simulação em `GlobalExceptionHandlerTest`.
 
+### 14. Sucesso — login (`200 OK`)
+
+- **Requisição:** `POST /auth/login`
+
+```json
+{ "cpf": "52998224725", "senha": "SenhaTeste123!" }
+```
+
+- **Status esperado:** `200 OK`
+
+```json
+{
+  "id": 1,
+  "nome": "Instrutor de Teste",
+  "tipo": "INSTRUTOR"
+}
+```
+
+A resposta não contém a senha nem o hash. O campo `tipo` é `ALUNO` ou `INSTRUTOR`. O usuário de exemplo vem da migration `V2`.
+
+### 15. Erro — credenciais inválidas (`401 CREDENCIAIS_INVALIDAS`)
+
+- **Cenário:** CPF existente com senha incorreta, ou CPF sem cadastro. A senha diferencia maiúsculas de minúsculas.
+- **Status esperado:** `401 Unauthorized`
+
+```json
+{
+  "codigo": "CREDENCIAIS_INVALIDAS",
+  "mensagem": "CPF ou senha inválidos.",
+  "timestamp": "2026-12-10T10:00:00Z"
+}
+```
+
+Os dois casos retornam a mesma resposta, para não revelar quais CPFs têm cadastro.
+
+### 16. Erro — login com campos vazios (`400 VALIDACAO_DADOS`)
+
+- **Requisição:** `POST /auth/login` com `{ "cpf": "", "senha": "" }`
+- **Status esperado:** `400 Bad Request`
+
+```json
+{
+  "codigo": "VALIDACAO_DADOS",
+  "mensagem": "cpf: Por favor, informe o seu CPF; senha: Por favor, informe a sua senha",
+  "timestamp": "2026-12-10T10:00:00Z"
+}
+```
+
+A senha também é limitada a 72 caracteres (limite do BCrypt), no login e no cadastro.
+
+### 17. Conferência — senha gravada com hash
+
+Depois de cadastrar um usuário, a coluna `senha` deve conter um hash BCrypt, e não o texto digitado:
+
+```bash
+docker compose exec postgres psql -U connectdrive -d connectdrive \
+  -c "SELECT cpf, LEFT(senha, 7) AS inicio, LENGTH(senha) AS tamanho FROM usuarios;"
+```
+
+Resultado esperado em todas as linhas: `inicio` = `$2a$10$` e `tamanho` = `60`. Em seguida, o login com a senha original deve retornar `200`.
+
 ## Cobertura de testes automatizados
 
 | Classe de teste | O que valida |
@@ -233,8 +296,10 @@ Falhas de conexão/transação, timeout ou bloqueio do banco são mapeadas para 
 | `GlobalExceptionHandlerTest` | Classificação das exceções (`404`/`405`/`406`/`413`/`503`, entre outras), preservação de headers e log estruturado sem dados sensíveis. |
 | `TratamentoExcecoesIntegrationTest` | Fluxo HTTP real com PostgreSQL/Testcontainers: `404`, `400`, `409`, `415`, rota inexistente, listas vazias e rollback do cadastro de instrutor. |
 | `UsuarioServiceTest` | `UserNotFound` em ID/CPF/e-mail, exclusão inexistente e encaminhamento ao mapper. |
-| `AlunoServiceTest` | Geração de matrícula e cadastro; propagação de falhas de mapeamento/persistência. |
-| `InstrutorServiceTest` | Cadastro e propagação da exceção original de mapeamento/persistência. |
+| `AlunoServiceTest` | Geração de matrícula e cadastro; gravação da senha com hash; propagação de falhas de mapeamento/persistência. |
+| `InstrutorServiceTest` | Cadastro; gravação da senha com hash; propagação da exceção original de mapeamento/persistência. |
+| `AuthServiceTest` | Login de aluno e de instrutor, senha incorreta e CPF inexistente (sem consultar o codificador de senha). |
+| `AuthControllerTest` | Login `200` sem expor a senha, credenciais inválidas `401`, campos vazios `400` e corpo ausente `400`, sem chamar o service. |
 
 ## Como executar os testes
 

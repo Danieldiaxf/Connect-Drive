@@ -36,3 +36,5 @@ build/
 node_modules/
 .angular/
 **/app-build/
+src/main/resources/static/*
+!src/main/resources/static/.gitkeep
