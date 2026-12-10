@@ -23,6 +23,7 @@ import { RouterOutlet, RouterLink } from '@angular/router';
           <a routerLink="/" routerLinkActive="active" class="nav-link">Início</a>
           <a routerLink="/alunos" routerLinkActive="active" class="nav-link">Alunos</a>
           <a routerLink="/instrutores" routerLinkActive="active" class="nav-link">Instrutores</a>
+          <a routerLink="/login" routerLinkActive="active" class="nav-link">Entrar</a>
           <div class="nav-cta">
             <a routerLink="/alunos/novo" class="btn-ghost">Cadastrar Aluno</a>
             <a routerLink="/instrutores/novo" class="btn-primary">
