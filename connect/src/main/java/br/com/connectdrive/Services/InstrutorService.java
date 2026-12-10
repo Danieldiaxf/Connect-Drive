@@ -38,8 +38,7 @@ public class InstrutorService {
         log.info( "Requisicao de criar Instrutopr solicitada as {}", LocalTime.now( ) );
 
         Instrutor instrutor = mapper.toEntity( dto );
-        Instrutor instrutor = mapper.toEntity( instrutorDTO );
-        instrutor.setSenha(passwordEncoder.encode(instrutorDTO.senha()));
+        instrutor.setSenha(passwordEncoder.encode(dto.senha()));
         repository.save( instrutor );
 
     }
