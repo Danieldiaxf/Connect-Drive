@@ -1,4 +1,12 @@
-# ---------- Estágio de build ----------
+# ---------- Estágio de build (frontend) ----------
+FROM node:20-alpine AS frontend
+WORKDIR /app
+COPY connect/src/main/webapp/WEB-INF/app/package*.json ./
+RUN npm ci
+COPY connect/src/main/webapp/WEB-INF/app/ ./
+RUN npm run build
+
+# ---------- Estágio de build (backend) ----------
 FROM eclipse-temurin:17-jdk AS build
 WORKDIR /app
 
@@ -8,6 +16,8 @@ COPY connect/pom.xml .
 RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 
 COPY connect/src src
+RUN mkdir -p src/main/resources/static && rm -rf src/main/resources/static/*
+COPY --from=frontend /app-build/ src/main/resources/static/
 RUN ./mvnw clean package -DskipTests -B
 
 # ---------- Estágio de execução ----------
