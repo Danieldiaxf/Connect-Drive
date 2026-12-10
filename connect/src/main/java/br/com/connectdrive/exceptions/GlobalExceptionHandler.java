@@ -33,6 +33,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return responder(ex, HttpStatus.NOT_FOUND, "USUARIO_NAO_ENCONTRADO", ex.getMessage(), request);
     }
 
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+        public ResponseEntity<Object> handleCredenciaisInvalidas(CredenciaisInvalidasException ex, WebRequest request) {
+            return responder(ex, HttpStatus.UNAUTHORIZED, "CREDENCIAIS_INVALIDAS", ex.getMessage(), request);
+      }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Object> handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
         return responder(ex, HttpStatus.CONFLICT, "CONFLITO_DADOS",

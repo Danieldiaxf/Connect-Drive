@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 public record LoginRequestDTO (
     
     @NotBlank(message = "Por favor, informe o seu CPF")
-    @Size(max = 11, message = "deve ter no máximo 11 caracters")
+    @Size(max = 11, message = "deve ter no máximo 11 caracteres")
     String cpf,
 
     @NotBlank(message = "Por favor, informe a sua senha")
