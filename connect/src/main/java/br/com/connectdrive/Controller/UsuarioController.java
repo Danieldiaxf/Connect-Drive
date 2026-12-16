@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RequiredArgsConstructor
@@ -15,6 +16,12 @@ import java.util.Optional;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<UsuarioResponseDTO> listAll( ) {
+        return usuarioService.findAll( );
+    }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
