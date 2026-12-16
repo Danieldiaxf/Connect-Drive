@@ -3,6 +3,7 @@ package br.com.connectdrive.dto.req;
 import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.enums.CategoriaCNH;
 import br.com.connectdrive.enums.Sexo;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -40,13 +41,8 @@ public record InstrutorRequestDTO(
         @Size(max = 20, message = "deve ter no máximo 20 caracteres")
         String telefone,
 
-        @NotBlank(message = "Por favor, informe a sua cidade!")
-        @Size(max = 100, message = "deve ter no máximo 100 caracteres")
-        String cidade,
-
-        @NotBlank(message = "Por favor, informe a UF!")
-        @Size(max = 2, message = "deve ter no máximo 2 caracteres")
-        String uf,
+        @Valid
+        EnderecoRequestDTO enderecoRequestDTO,
 
         @Size(max = 500, message = "sua foto de perfil deve ter no máximo 500 caracteres")
         String fotoUrl,
