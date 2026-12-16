@@ -4,6 +4,7 @@ import br.com.connectdrive.Services.UsuarioService;
 import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.resp.UsuarioResponseDTO;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.enums.UF;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -81,7 +82,7 @@ class UsuarioControllerTest {
                 Sexo.MASCULINO,
                 "61999990000",
                 "Brasilia",
-                "DF",
+                UF.DF,
                 null
         );
     }

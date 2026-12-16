@@ -2,10 +2,12 @@ package br.com.connectdrive.Controller;
 
 import br.com.connectdrive.Services.InstrutorService;
 import br.com.connectdrive.domain.VOs.Cpf;
+import br.com.connectdrive.dto.req.EnderecoRequestDTO;
 import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.dto.resp.InstrutorResponseDTO;
 import br.com.connectdrive.enums.CategoriaCNH;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.enums.UF;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -42,26 +44,27 @@ class InstrutorControllerTest {
         mockMvc.perform(post("/instrutor")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                  "nome": "Instrutor de Teste",
-                                  "cpf": "52998224725",
-                                  "dataNasc": "1990-05-20",
-                                  "sexo": "MASCULINO",
-                                  "email": "instrutor@example.com",
-                                  "senha": "SenhaTeste123!",
-                                  "telefone": "61999990000",
-                                  "cidade": "Brasilia",
-                                  "uf": "DF",
-                                  "fotoUrl": null,
-                                  "numCnh": "12345678901",
-                                  "categoriaCnh": "B",
-                                  "carro": "Fiat Argo",
-                                  "placaCarro": "ABC1D23",
-                                  "precoHora": 100.00,
-                                  "bio": "Instrutor de direcao",
-                                  "anosExperiencia": 5
-                                }
-                                """))
+                            {
+                              "nome": "Instrutor de Teste",
+                              "cpf": "52998224725",
+                              "dataNasc": "1990-05-20",
+                              "sexo": "MASCULINO",
+                              "email": "instrutor@example.com",
+                              "senha": "SenhaTeste123!",
+                              "telefone": "61999990000",
+                              "enderecoRequestDTO": {
+                                  "cep": "01001000",
+                                  "numero": "01"
+                              },
+                              "numCnh": "12345678901",
+                              "categoriaCnh": "A",
+                              "carro": "Fiat Argo",
+                              "placaCarro": "ABC1D23",
+                              "precoHora": 100.00,
+                              "bio": "Instrutor de direcao",
+                              "anosExperiencia": 5
+                            }
+                            """))
                 .andExpect(status().isOk());
 
         verify(instrutorService).salvarInstrutor(criarRequestValido());
@@ -168,11 +171,11 @@ class InstrutorControllerTest {
                 "instrutor@example.com",
                 "SenhaTeste123!",
                 "61999990000",
-                "Brasilia",
-                "DF",
+                new EnderecoRequestDTO(
+                        "01001000", "01" ),
                 null,
                 "12345678901",
-                CategoriaCNH.B,
+                CategoriaCNH.A,
                 "Fiat Argo",
                 "ABC1D23",
                 new BigDecimal("100.00"),
@@ -188,7 +191,7 @@ class InstrutorControllerTest {
                 Sexo.MASCULINO,
                 "61999990000",
                 "Brasilia",
-                "DF",
+                UF.DF,
                 null,
                 CategoriaCNH.B,
                 "Fiat Argo",

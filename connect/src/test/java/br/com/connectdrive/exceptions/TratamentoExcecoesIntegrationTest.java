@@ -150,6 +150,7 @@ class TratamentoExcecoesIntegrationTest {
     void cnhDuplicadaNaoDeixaUsuarioParcial() throws Exception {
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
                         .content(instrutor(new Cpf("17610596450"), "instrutor1@gmail.com")))
+                .andDo(print())
                 .andExpect(status().isOk());
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
                         .content(instrutor(new Cpf("87748248800"), "instrutor2@gmail.com")))
@@ -164,7 +165,7 @@ class TratamentoExcecoesIntegrationTest {
         return """
             {"nome":"Aluno Teste","cpf":"%s","dataNasc":"2000-01-15","sexo":"MASCULINO",
              "email":"%s","senha":"SenhaTeste123!","telefone":"61999990000",
-             "cidade":"Brasilia","uf":"DF","categoriaPretendida":"B"}
+             "enderecoRequestDTO":{"cep":"01001000","numero":"10"},"categoriaPretendida":"B"}
             """.formatted(cpf.valor(), email);
     }
 
@@ -172,8 +173,8 @@ class TratamentoExcecoesIntegrationTest {
     private String instrutor(Cpf cpf, String email) {
         return """
                 {"nome":"Instrutor Teste","cpf":"%s","dataNasc":"1990-01-15","sexo":"FEMININO",
-                 "email":"%s","senha":"SenhaTeste123!","telefone":"61999990000",
-                 "cidade":"Brasilia","uf":"DF","numCnh":"55555555555","categoriaCnh":"B",
+                 "email":"%s","senha":"SenhaTeste123!","telefone":"61999990000","enderecoRequestDTO":{"cep":"01001000","numero":"10"},
+                 "numCnh":"55555555555","categoriaCnh":"B",
                  "carro":"Fiat Argo","placaCarro":"ABC1D23","precoHora":100.00,"anosExperiencia":5}
                 """.formatted(cpf.valor(), email);
     }
