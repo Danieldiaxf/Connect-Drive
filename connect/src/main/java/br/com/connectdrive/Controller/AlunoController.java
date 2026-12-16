@@ -26,6 +26,12 @@ public class AlunoController {
         alunoService.criarAluno( alunoDTO );
     }
 
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<AlunoResponseDTO> listAll( ) {
+        return alunoService.findAll( );
+    }
+
     @GetMapping("/matricula/{matricula}")
     @ResponseStatus(HttpStatus.OK)
     public Optional<AlunoResponseDTO> findByMatricula(@PathVariable String matricula ) {

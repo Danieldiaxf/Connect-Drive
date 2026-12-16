@@ -65,6 +65,11 @@ public class InstrutorService {
     }
 
 
+    @Transactional(readOnly = true)
+    public List<InstrutorResponseDTO> findAll( ){
+        return mapper.toListInstrutor( repository.findAll( ) );
+    }
+
     public Optional<InstrutorResponseDTO> findByNumCnh( String cnh ) {
 
         Instrutor instrutor = repository.findByNumCnh( cnh )
