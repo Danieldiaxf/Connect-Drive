@@ -20,7 +20,7 @@ public class InstrutorController {
     private final InstrutorService service;
 
     @PostMapping
-    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ResponseStatus(HttpStatus.CREATED)
     public void salvarInstrutor( @Valid @RequestBody InstrutorRequestDTO instrutor ){
         service.salvarInstrutor( instrutor );
     }
