@@ -3,9 +3,11 @@ package br.com.connectdrive.Controller;
 import br.com.connectdrive.Services.AlunoService;
 import br.com.connectdrive.domain.VOs.Cpf;
 import br.com.connectdrive.dto.req.AlunoRequestDTO;
+import br.com.connectdrive.dto.req.EnderecoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
 import br.com.connectdrive.enums.CategoriaPretendido;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.enums.UF;
 import br.com.connectdrive.exceptions.UserNotFound;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,8 +50,10 @@ class AlunoControllerTest {
                                   "email": "aluno@example.com",
                                   "senha": "SenhaTeste123!",
                                   "telefone": "61999990000",
-                                  "cidade": "Brasilia",
-                                  "uf": "DF",
+                                  "enderecoRequestDTO": {
+                                    "cep" : "01001000",
+                                    "numero" : "01"
+                                  },
                                   "fotoUrl": null,
                                   "categoriaPretendida": "B"
                                 }
@@ -128,8 +132,8 @@ class AlunoControllerTest {
                 "aluno@example.com",
                 "SenhaTeste123!",
                 "61999990000",
-                "Brasilia",
-                "DF",
+                new EnderecoRequestDTO(
+                        "01001000", "01" ),
                 null,
                 CategoriaPretendido.B
         );
@@ -142,7 +146,7 @@ class AlunoControllerTest {
                 Sexo.MASCULINO,
                 "61999990000",
                 "Brasilia",
-                "DF",
+                UF.DF,
                 null,
                 "ABC12345678",
                 CategoriaPretendido.B

@@ -1,10 +1,13 @@
 package br.com.connectdrive.Services;
 
 import br.com.connectdrive.domain.VOs.Cpf;
-import br.com.connectdrive.dto.req.InstrutorRequestDTO;
+import br.com.connectdrive.domain.VOs.Endereco;
 import br.com.connectdrive.domain.entities.Instrutor;
+import br.com.connectdrive.dto.req.EnderecoRequestDTO;
+import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.enums.CategoriaCNH;
 import br.com.connectdrive.enums.Sexo;
+import br.com.connectdrive.enums.UF;
 import br.com.connectdrive.mapper.InstrutorMapper;
 import br.com.connectdrive.repository.InstrutorRepository;
 import org.junit.jupiter.api.Test;
@@ -35,6 +38,9 @@ class InstrutorServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private ViaCepService viaCepService;
+
     @InjectMocks
     private InstrutorService service;
 
@@ -42,15 +48,17 @@ class InstrutorServiceTest {
     void deveSalvarInstrutorQuandoDadosForemValidos() {
         InstrutorRequestDTO dto = criarRequestValido();
         Instrutor instrutor = new Instrutor();
+        Endereco endereco = criarEnderecoValido();
 
         when(mapper.toEntity(dto)).thenReturn(instrutor);
         when(passwordEncoder.encode("SenhaTeste123!")).thenReturn("hash-falso");
+        when(viaCepService.consultarCep("01001000")).thenReturn(endereco);
 
         service.salvarInstrutor(dto);
+
         assertEquals("hash-falso", instrutor.getSenha());
-
-
         verify(mapper).toEntity(dto);
+        verify(viaCepService).consultarCep("01001000");
         verify(repository).save(instrutor);
     }
 
@@ -67,7 +75,6 @@ class InstrutorServiceTest {
         );
 
         assertSame(erro, excecao);
-
         verify(repository, never()).save(any(Instrutor.class));
     }
 
@@ -75,8 +82,11 @@ class InstrutorServiceTest {
     void deveLancarExcecaoQuandoPersistenciaFalhar() {
         InstrutorRequestDTO dto = criarRequestValido();
         Instrutor instrutor = new Instrutor();
+        Endereco endereco = criarEnderecoValido();
 
         when(mapper.toEntity(dto)).thenReturn(instrutor);
+        when(viaCepService.consultarCep("01001000")).thenReturn(endereco);
+
         IllegalStateException erro = new IllegalStateException("Falha na persistência");
         when(repository.save(instrutor)).thenThrow(erro);
 
@@ -86,21 +96,31 @@ class InstrutorServiceTest {
         );
 
         assertSame(erro, excecao);
-
         verify(repository).save(instrutor);
+    }
+
+    private Endereco criarEnderecoValido() {
+        return new Endereco(
+                "01001000",
+                "Praça da Sé",
+                "lado ímpar",
+                "01",
+                "Sé",
+                UF.SP,
+                "São Paulo"
+        );
     }
 
     private InstrutorRequestDTO criarRequestValido() {
         return new InstrutorRequestDTO(
                 "Instrutor de Teste",
-                new Cpf( "52998224725" ) ,
+                new Cpf("52998224725"),
                 LocalDate.of(1990, 5, 20),
                 Sexo.MASCULINO,
                 "instrutor@example.com",
                 "SenhaTeste123!",
                 "61999990000",
-                "Brasília",
-                "DF",
+                new EnderecoRequestDTO("01001000", "01"),
                 null,
                 "12345678901",
                 CategoriaCNH.B,

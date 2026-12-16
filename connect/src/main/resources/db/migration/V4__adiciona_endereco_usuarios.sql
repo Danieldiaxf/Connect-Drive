@@ -1,0 +1,6 @@
+ALTER TABLE usuarios
+    ADD COLUMN cep VARCHAR(8),
+    ADD COLUMN rua VARCHAR(150),
+    ADD COLUMN complemento VARCHAR(150),
+    ADD COLUMN numero VARCHAR(20),
+    ADD COLUMN bairro VARCHAR(100);

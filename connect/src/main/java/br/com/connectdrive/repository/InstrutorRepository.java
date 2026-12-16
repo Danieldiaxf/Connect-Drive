@@ -25,13 +25,11 @@ public interface InstrutorRepository extends JpaRepository<Instrutor, Long> {
 
     List<Instrutor> findByNotaMedia(double notaMedia);
     List<Instrutor> findByPrecoHoraBetween(BigDecimal precoIni, BigDecimal precoFim);
-    List<Instrutor> findByCidadeContainingIgnoreCase(String cidade);
     List<Instrutor> findByCarroContainingIgnoreCase(String carro);
     List<Instrutor> findByNomeContainingIgnoreCase(String nome);
     List<Instrutor> findBySexo(Sexo sexo);
     List<Instrutor> findByStatusVerificacao(StatusVerificacao status);
 
-    List<Instrutor> findByStatusVerificacaoAndCidadeContainingIgnoreCase(StatusVerificacao status, String cidade);
     List<Instrutor> findByStatusVerificacaoAndCategoriaCnh(StatusVerificacao status, CategoriaCNH categoria);
 
 

@@ -21,6 +21,5 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
 
     List<Aluno> findByCategoriaPretendida(CategoriaPretendido categoria);
 
-    List<Aluno> findByCidadeContainingIgnoreCase(String cidade);
     List<Aluno> findByNomeContainingIgnoreCase(String nome);
 }

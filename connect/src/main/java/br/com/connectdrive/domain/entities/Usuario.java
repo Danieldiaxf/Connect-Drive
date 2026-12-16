@@ -2,6 +2,7 @@ package br.com.connectdrive.domain.entities;
 
 import br.com.connectdrive.domain.VOs.Converters.CpfConverter;
 import br.com.connectdrive.domain.VOs.Cpf;
+import br.com.connectdrive.domain.VOs.Endereco;
 import br.com.connectdrive.enums.Sexo;
 import jakarta.persistence.*;
 import lombok.*;
@@ -46,11 +47,8 @@ public abstract class Usuario {
     @Column(nullable = false, length = 20)
     private String telefone;
 
-    @Column(nullable = false, length = 100)
-    private String cidade;
-
-    @Column(nullable = false, length = 2)
-    private String uf;
+    @Embedded
+    private Endereco endereco;
 
     @Column(name = "foto_url", length = 500)
     private String fotoUrl;
