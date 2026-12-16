@@ -1,5 +1,6 @@
 package br.com.connectdrive.Services;
 
+import br.com.connectdrive.domain.VOs.Endereco;
 import br.com.connectdrive.dto.req.AlunoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
 import br.com.connectdrive.domain.entities.Aluno;
@@ -28,6 +29,7 @@ public class AlunoService {
     private final AlunoRepository alunoRepository;
     private final AlunoMapper mapper;
     private final PasswordEncoder passwordEncoder;
+    private final ViaCepService viaCepService;
 
     @Transactional
     public void criarAluno( AlunoRequestDTO alunoDTO ) {
@@ -48,6 +50,22 @@ public class AlunoService {
 
         alunoEntity.setMatricula( matriculaGerada );
 
+        Endereco enderecoViaCep = viaCepService.consultarCep(
+                alunoDTO.enderecoRequestDTO( ).cep( )
+        );
+
+        Endereco enderecoCompleto = new Endereco(
+                enderecoViaCep.cep( ),
+                enderecoViaCep.rua( ),
+                enderecoViaCep.complemento( ),
+                alunoDTO.enderecoRequestDTO( ).numero( ),
+                enderecoViaCep.bairro( ),
+                enderecoViaCep.uf( ),
+                enderecoViaCep.cidade( )
+
+        );
+
+        alunoEntity.setEndereco( enderecoCompleto );
 
         alunoRepository.save( alunoEntity );
 
