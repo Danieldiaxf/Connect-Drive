@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 
 
@@ -21,6 +22,13 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper mapper;
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDTO> findAll() {
+
+        return mapper.toListDTO( usuarioRepository.findAll(  ) );
+
+    }
 
     public Optional<UsuarioResponseDTO> findById( Long id ) {
 
