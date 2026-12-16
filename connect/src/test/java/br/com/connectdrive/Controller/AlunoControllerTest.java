@@ -38,7 +38,7 @@ class AlunoControllerTest {
     private AlunoService alunoService;
 
     @Test
-    void deveCriarAlunoERetornar204() throws Exception {
+    void deveCriarAlunoERetornar201() throws Exception {
         mockMvc.perform(post("/aluno")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -58,7 +58,7 @@ class AlunoControllerTest {
                                   "categoriaPretendida": "B"
                                 }
                                 """))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isCreated());
 
         verify(alunoService).criarAluno(criarRequestValido());
     }

@@ -40,7 +40,7 @@ class InstrutorControllerTest {
     private InstrutorService instrutorService;
 
     @Test
-    void deveSalvarInstrutorERetornar200() throws Exception {
+    void deveSalvarInstrutorERetornar201() throws Exception {
         mockMvc.perform(post("/instrutor")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -65,7 +65,7 @@ class InstrutorControllerTest {
                               "anosExperiencia": 5
                             }
                             """))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
 
         verify(instrutorService).salvarInstrutor(criarRequestValido());
     }
