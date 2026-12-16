@@ -130,7 +130,7 @@ class TratamentoExcecoesIntegrationTest {
     void cpfEEmailDuplicadosRetornam409SemExporSql() throws Exception {
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
                         .content(aluno(new Cpf("59968825158"), "primeiro@gmail.com")))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isCreated());
         mvc.perform(post("/aluno").contentType(MediaType.APPLICATION_JSON)
                         .content(aluno(new Cpf("59968825158"), "segundo@gmail.com")))
                 .andExpect(status().isInternalServerError())
@@ -151,7 +151,7 @@ class TratamentoExcecoesIntegrationTest {
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
                         .content(instrutor(new Cpf("17610596450"), "instrutor1@gmail.com")))
                 .andDo(print())
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
         mvc.perform(post("/instrutor").contentType(MediaType.APPLICATION_JSON)
                         .content(instrutor(new Cpf("87748248800"), "instrutor2@gmail.com")))
                 .andExpect(status().isInternalServerError())

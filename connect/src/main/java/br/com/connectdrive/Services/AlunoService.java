@@ -72,6 +72,10 @@ public class AlunoService {
         log.info( "Requisicao criarAluno feita! as {}. {}", LocalTime.now( ), alunoEntity );
     }
 
+    @Transactional(readOnly = true)
+    public List<AlunoResponseDTO> findAll( ) {
+        return mapper.toListAluno( alunoRepository.findAll( ) );
+    }
 
     public Optional<AlunoResponseDTO> findByMatricula( String matricula ) {
 

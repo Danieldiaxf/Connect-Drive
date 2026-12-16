@@ -21,9 +21,15 @@ public class AlunoController {
     private final AlunoService alunoService;
 
     @PostMapping()
-    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ResponseStatus(HttpStatus.CREATED)
     public void criarAluno( @Valid @RequestBody AlunoRequestDTO alunoDTO ) {
         alunoService.criarAluno( alunoDTO );
+    }
+
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<AlunoResponseDTO> listAll( ) {
+        return alunoService.findAll( );
     }
 
     @GetMapping("/matricula/{matricula}")
