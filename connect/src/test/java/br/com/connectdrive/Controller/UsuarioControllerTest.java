@@ -2,6 +2,7 @@ package br.com.connectdrive.Controller;
 
 import br.com.connectdrive.Services.UsuarioService;
 import br.com.connectdrive.domain.VOs.Cpf;
+import br.com.connectdrive.domain.VOs.Endereco;
 import br.com.connectdrive.dto.resp.UsuarioResponseDTO;
 import br.com.connectdrive.enums.Sexo;
 import br.com.connectdrive.enums.UF;
@@ -38,7 +39,9 @@ class UsuarioControllerTest {
         mockMvc.perform(get("/usuario/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Usuario de Teste"))
-                .andExpect(jsonPath("$.cidade").value("Brasilia"));
+                .andExpect(jsonPath("$.endereco.cidade").value("Distrito Federal"))
+                .andExpect(jsonPath("$.endereco.uf").value("DF"))
+                .andExpect(jsonPath("$.endereco.cep").value("70000000"));
 
         verify(usuarioService).findById(1L);
     }
@@ -81,8 +84,15 @@ class UsuarioControllerTest {
                 LocalDate.of(1990, 5, 20),
                 Sexo.MASCULINO,
                 "61999990000",
-                "Brasilia",
-                UF.DF,
+                new Endereco(
+                        "70000000",
+                        "Rua de Teste",
+                        "Complemento",
+                        "Centro",
+                        "Brasília",
+                        UF.DF,
+                        "Distrito Federal"
+                ),
                 null
         );
     }
