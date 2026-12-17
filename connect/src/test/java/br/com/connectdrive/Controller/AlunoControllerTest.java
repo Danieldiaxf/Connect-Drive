@@ -2,6 +2,7 @@ package br.com.connectdrive.Controller;
 
 import br.com.connectdrive.Services.AlunoService;
 import br.com.connectdrive.domain.VOs.Cpf;
+import br.com.connectdrive.domain.VOs.Endereco;
 import br.com.connectdrive.dto.req.AlunoRequestDTO;
 import br.com.connectdrive.dto.req.EnderecoRequestDTO;
 import br.com.connectdrive.dto.resp.AlunoResponseDTO;
@@ -72,7 +73,10 @@ class AlunoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Aluno de Teste"))
                 .andExpect(jsonPath("$.matricula").value("ABC12345678"))
-                .andExpect(jsonPath("$.categoriaPretendido").value("B"));
+                .andExpect(jsonPath("$.categoriaPretendido").value("A"))
+                .andExpect(jsonPath("$.endereco.cidade").value("Distrito Federal"))
+                .andExpect(jsonPath("$.endereco.uf").value("DF"))
+                .andExpect(jsonPath("$.endereco.cep").value("70000000"));
 
         verify(alunoService).findByMatricula("ABC12345678");
     }
@@ -97,7 +101,10 @@ class AlunoControllerTest {
         mockMvc.perform(get("/aluno/categoria/B"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].matricula").value("ABC12345678"))
-                .andExpect(jsonPath("$[0].categoriaPretendido").value("B"));
+                .andExpect(jsonPath("$[0].categoriaPretendido").value("A"))
+                .andExpect(jsonPath("$[0].endereco.cidade").value("Distrito Federal"))
+                .andExpect(jsonPath("$[0].endereco.uf").value("DF"))
+                .andExpect(jsonPath("$[0].endereco.cep").value("70000000"));
     }
 
     @Test
@@ -145,11 +152,17 @@ class AlunoControllerTest {
                 LocalDate.of(2000, 1, 15),
                 Sexo.MASCULINO,
                 "61999990000",
-                "Brasilia",
-                UF.DF,
+                new Endereco(
+                        "70000000",
+                        "Rua de Teste",
+                        "Complemento",
+                        "Centro",
+                        "Brasília",
+                        UF.DF,
+                        "Distrito Federal"
+                ),
                 null,
                 "ABC12345678",
-                CategoriaPretendido.B
-        );
+                CategoriaPretendido.A);
     }
 }

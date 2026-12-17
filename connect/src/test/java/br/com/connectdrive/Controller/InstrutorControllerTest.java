@@ -2,6 +2,7 @@ package br.com.connectdrive.Controller;
 
 import br.com.connectdrive.Services.InstrutorService;
 import br.com.connectdrive.domain.VOs.Cpf;
+import br.com.connectdrive.domain.VOs.Endereco;
 import br.com.connectdrive.dto.req.EnderecoRequestDTO;
 import br.com.connectdrive.dto.req.InstrutorRequestDTO;
 import br.com.connectdrive.dto.resp.InstrutorResponseDTO;
@@ -190,8 +191,15 @@ class InstrutorControllerTest {
                 LocalDate.of(1990, 5, 20),
                 Sexo.MASCULINO,
                 "61999990000",
-                "Brasilia",
-                UF.DF,
+                new Endereco(
+                        "70000000",
+                        "Rua de Teste",
+                        "Complemento",
+                        "Centro",
+                        "Brasília",
+                        UF.DF,
+                        "Distrito Federal"
+                ),
                 null,
                 CategoriaCNH.B,
                 "Fiat Argo",
